@@ -99,8 +99,6 @@ module register_file (
             sys_control &lt;= 8&#x27;h00;
             clear_fault &lt;= {`NUM_PORTS{1&#x27;b0}};
             approve_hid &lt;= {`NUM_PORTS{1&#x27;b0}};
-            // HID-confirm (1), not storage-only (0): bitstream reprogram must
-            // not unauthorized-HID-kill until the MCU rewrites policy.
             for (i = 0; i &lt; `NUM_PORTS; i = i + 1)
                 p_control[i] &lt;= {5&#x27;h00, `CTRL_POLICY_HID_CONFIRM};
         end else begin

@@ -771,7 +771,7 @@ module tb_cov_sniffer;
             $display("composite HID+MSC → 0x4 OK");
         pulse_rst();
 
-        // Multi-HID: detail only (normal keyboards); must NOT kill as 0x4
+        // Multi-HID (detail only)
         send_get_desc_setup(7'd0, 8'h02, 8'h1B, 8'h00);
         tx_buf[0]=8'h09; tx_buf[1]=8'h02; tx_buf[2]=8'h1B; tx_buf[3]=8'h00;
         tx_buf[4]=8'h02; tx_buf[5]=8'h01; tx_buf[6]=8'h00; tx_buf[7]=8'hA0; tx_buf[8]=8'h32;
@@ -787,7 +787,7 @@ module tb_cov_sniffer;
                    kill_np, threat_np, threat_detail_np);
             errors++;
         end else
-            $display("multi-HID → detail only (no 0x4 kill) OK");
+            $display("multi-HID → detail OK");
         pulse_rst();
 
         // Body wTotalLength > 512 (host wLength OK) → overflow arm in ST_DESC_DATA

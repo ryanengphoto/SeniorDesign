@@ -205,8 +205,7 @@ module sniffer_block #(
         .cooldown_burst_pulse  (cooldown_burst_pulse)
     );
 
-    // Multi-HID alone is normal (boot + consumer, etc.) — do not kill.
-    // Still record DETAIL_MULTI_HID when that is the only finding.
+    // Multi-HID is detail-only (not a kill).
     assign suspicious_pulse =
         desc_overflow_pulse | composite_hid_msc_pulse | reenum_storm_pulse;
 
@@ -232,7 +231,6 @@ module sniffer_block #(
             suspicious_sticky <= 1'b1;
             detail_sticky     <= suspicious_detail;
         end else if (multi_hid_pulse) begin
-            // Normal multi-HID keyboards: detail only, no kill sticky.
             detail_sticky <= `DETAIL_MULTI_HID;
         end else if (disconnect_stb) begin
             suspicious_sticky <= 1'b0;
