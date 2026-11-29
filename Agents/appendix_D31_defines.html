@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.3.1 — defines.svh</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h1 { font-size: 14pt; margin: 0 0 6pt; }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Appendix D.3 — FPGA Source Code</h1>
+  <p class="note">
+    Synthesizable core for the Cmod S7 USB sniffer fabric.
+    Full tree (SIE, clock wizard, self-stim, testbenches, constraints):
+    <a href="https://github.com/ryanengphoto/SeniorDesign">https://github.com/ryanengphoto/SeniorDesign</a>
+    under <code>FPGA/</code>.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <h2>D.3.1 defines.svh</h2>
+  <p class="note">
+    Path: <code>FPGA/senior_design.srcs/sources_1/new/defines.svh</code>.
+  </p>
+  <pre>`ifndef DEFINES_SVH
+`define DEFINES_SVH
+
+//////////////////////////////////////////////////////////////////////////////////
+// Shared FPGA fabric constants: ports, clocks, SPI map, policies, threat codes.
+//////////////////////////////////////////////////////////////////////////////////
+
+// Topology
+`define NUM_PORTS           4
+
+// Clock rates (Hz)
+`define CLK_12M_HZ          12_000_000   // Cmod S7 oscillator
+`define CLK_48M_HZ          48_000_000   // USB
+`define CLK_100M_HZ         100_000_000  // SPI / register-file domain
+
+// HID timing filter (48 MHz ticks)
+`define HID_MIN_INTERVAL_MS       20
+`define HID_QUARANTINE_MS         2000
+`define HID_MIN_INTERVAL_CYCLES   32&#x27;d960_000      // 20 ms @ 48 MHz
+`define HID_QUARANTINE_CYCLES     32&#x27;d96_000_000   // 2.0 s @ 48 MHz
+`define HID_BURST_KEY_THRESHOLD   3                // key-downs under min interval
+
+// Rapid disconnect / re-enumeration window
+`define REENUM_WINDOW_CYCLES      32&#x27;d4_800_000    // 100 ms @ 48 MHz
+`define REENUM_STORM_THRESHOLD    3
+
+// Pn_CONTROL: [2:0] policy; pulse bits above
+`define CTRL_POLICY_STORAGE_ONLY  3&#x27;d0  // HID → UNAUTHORIZED_HID (0x1)
+`define CTRL_POLICY_HID_CONFIRM   3&#x27;d1  // HID → pending until APPROVE_HID
+`define CTRL_POLICY_HID_ALLOW     3&#x27;d2  // HID allowed without hold
+`define CTRL_MANUAL_KILL_BIT      7
+`define CTRL_CLEAR_FAULT_BIT      6
+`define CTRL_APPROVE_HID_BIT      5
+
+// SPI register map (7-bit addresses); ports 1–3 at 0x20 / 0x30 / 0x40
+`define ADDR_SYS_STATUS     7&#x27;h00
+`define ADDR_SYS_CONTROL    7&#x27;h01
+`define ADDR_P0_CONTROL     7&#x27;h10
+`define ADDR_P0_STATUS      7&#x27;h11
+`define ADDR_P0_VID_HIGH    7&#x27;h12
+`define ADDR_P0_VID_LOW     7&#x27;h13
+`define ADDR_P0_PID_HIGH    7&#x27;h14
+`define ADDR_P0_PID_LOW     7&#x27;h15
+`define ADDR_P0_DEV_CLASS   7&#x27;h16
+`define ADDR_P0_INT_CLASS   7&#x27;h17
+`define ADDR_P0_THREAT_DETAIL 7&#x27;h18
+
+// Threat codes (4-bit)
+`define THREAT_NO_FAULT             4&#x27;h0
+`define THREAT_UNAUTHORIZED_HID     4&#x27;h1
+`define THREAT_KEYSTROKE_BURST      4&#x27;h2
+`define THREAT_COOLDOWN_BURST       4&#x27;h3
+`define THREAT_DESCRIPTOR_OVERFLOW  4&#x27;h4  // suspicious-enum family
+`define THREAT_CRC_TOKEN_FAULT      4&#x27;h5
+`define THREAT_BIT_STUFF_ERROR      4&#x27;h6  // reserved
+`define THREAT_MANUAL_HOST_KILL     4&#x27;h7
+
+// Pn_THREAT_DETAIL when threat_code == 0x4
+`define DETAIL_NONE                 4&#x27;h0
+`define DETAIL_OVERFLOW             4&#x27;h1
+`define DETAIL_COMPOSITE_HID_MSC    4&#x27;h2
+`define DETAIL_MULTI_HID            4&#x27;h3
+`define DETAIL_REENUM_STORM         4&#x27;h4
+
+// USB class / protocol codes
+`define USB_CLASS_HID               8&#x27;h03
+`define USB_CLASS_MSC               8&#x27;h08
+`define HID_PROTOCOL_KEYBOARD       8&#x27;h01
+
+// Port-status bit positions (SPI Pn_STATUS packing)
+`define PORT_STATUS_ATTACHED_BIT       0
+`define PORT_STATUS_HID_PENDING_BIT    4
+`define PORT_STATUS_ISOLATED_BIT       6
+`define PORT_STATUS_THREAT_PRESENT_BIT 7
+`define PORT_STATUS_EXAMPLE_C1         8&#x27;hC1
+`define SPI_STATUS_HID_PENDING_BIT     4
+`define PORT_STATUS_PENDING_BIT        `PORT_STATUS_HID_PENDING_BIT
+
+`endif // DEFINES_SVH
+</pre>
+</body>
+</html>

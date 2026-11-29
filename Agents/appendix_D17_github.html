@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.1 — Additional Host Software on GitHub</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 10pt;
+    }
+    th { background: #e7e6e6; font-weight: bold; }
+    col.c-role { width: 28%; }
+    col.c-file { width: 28%; }
+    col.c-path { width: 44%; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  </style>
+</head>
+<body>
+  <h2>D.1.7 Additional Host Software Sources (Repository)</h2>
+  <p class="note">
+    The listings in D.1.1–D.1.6 are the operator-console core: UART/JSON protocol,
+    hub service, serial transport, dashboard layout, per-port card, and app entry.
+    Shell chrome, device factories, mock telemetry, event database / export,
+    remaining widgets, theme, and USB name tables are maintained in the
+    project repository:<br />
+    <a href="https://github.com/ryanengphoto/SeniorDesign">https://github.com/ryanengphoto/SeniorDesign</a>
+    (tree: <code>GUI/app/</code>). Replace the commit/tag below when freezing the report.
+  </p>
+  <p class="note">
+    Freeze reference: commit/tag <em>&lt;insert SHA or tag&gt;</em>
+  </p>
+  <table>
+    <colgroup>
+      <col class="c-role" />
+      <col class="c-file" />
+      <col class="c-path" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>File / pattern</th>
+        <th>Repository path</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Console shell / chrome</td>
+        <td><code>console_shell.dart</code></td>
+        <td><code>GUI/app/lib/console_shell.dart</code></td>
+      </tr>
+      <tr>
+        <td>Device interface</td>
+        <td><code>hub_device.dart</code></td>
+        <td><code>GUI/app/lib/hub_device.dart</code></td>
+      </tr>
+      <tr>
+        <td>Device factory (IO / web)</td>
+        <td><code>device_factory*.dart</code></td>
+        <td><code>GUI/app/lib/device_factory.dart</code> (+ <code>_io</code> / <code>_web</code>)</td>
+      </tr>
+      <tr>
+        <td>Mock / demo telemetry</td>
+        <td><code>mock_device.dart</code></td>
+        <td><code>GUI/app/lib/mock_device.dart</code></td>
+      </tr>
+      <tr>
+        <td>Event DB page</td>
+        <td><code>database_page.dart</code></td>
+        <td><code>GUI/app/lib/database_page.dart</code></td>
+      </tr>
+      <tr>
+        <td>Local event store / export</td>
+        <td><code>event_log_*.dart</code>, <code>event_export*.dart</code></td>
+        <td><code>GUI/app/lib/db/</code></td>
+      </tr>
+      <tr>
+        <td>Event log panel</td>
+        <td><code>event_log.dart</code></td>
+        <td><code>GUI/app/lib/widgets/event_log.dart</code></td>
+      </tr>
+      <tr>
+        <td>HID confirm dialog</td>
+        <td><code>keyboard_confirm_dialog.dart</code></td>
+        <td><code>GUI/app/lib/widgets/keyboard_confirm_dialog.dart</code></td>
+      </tr>
+      <tr>
+        <td>Threat badge / banner</td>
+        <td><code>threat_badge.dart</code>, <code>connection_banner.dart</code></td>
+        <td><code>GUI/app/lib/widgets/</code></td>
+      </tr>
+      <tr>
+        <td>USB VID/PID / class names</td>
+        <td><code>usb_names.dart</code></td>
+        <td><code>GUI/app/lib/usb_names.dart</code></td>
+      </tr>
+      <tr>
+        <td>Theme / colors</td>
+        <td><code>theme.dart</code></td>
+        <td><code>GUI/app/lib/theme.dart</code></td>
+      </tr>
+      <tr>
+        <td>Flutter package / deps</td>
+        <td><code>pubspec.yaml</code></td>
+        <td><code>GUI/app/pubspec.yaml</code></td>
+      </tr>
+      <tr>
+        <td>Build / run targets</td>
+        <td><code>Makefile</code></td>
+        <td><code>GUI/Makefile</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+</body>
+</html>

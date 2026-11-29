@@ -553,7 +553,7 @@ class SerialDevice implements HubDevice {
       return (
         current.state,
         current.threatCode,
-        'Clear fault ignored, use Confirm keyboard',
+        'Clear fault ignored, use Confirm HID',
       );
     }
     if (current != null && current.threatCode == ThreatCode.noFault.value) {

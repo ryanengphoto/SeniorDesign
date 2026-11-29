@@ -4,11 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../protocol.dart';
 import '../theme.dart';
 
-/// Modal dialog presented to the operator when an HID keyboard is detected
-/// on a downstream port.
+/// Modal dialog when an HID-class device is pending operator confirm.
 ///
-/// Prompts the operator to confirm or isolate the device to prevent
-/// unauthorized keystroke injection (BadUSB) before the port is authorized.
+/// Covers keyboards, mice, and receivers under HID-after-confirm policy.
 class KeyboardConfirmDialog extends StatelessWidget {
   const KeyboardConfirmDialog({
     super.key,
@@ -75,7 +73,7 @@ class KeyboardConfirmDialog extends StatelessWidget {
               ),
             ),
             child: const Icon(
-              Icons.keyboard_outlined,
+              Icons.usb_outlined,
               color: HubColors.warn,
               size: 24,
             ),
@@ -87,7 +85,7 @@ class KeyboardConfirmDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Keyboard Detected',
+                  'HID Detected',
                   style: GoogleFonts.ibmPlexSans(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -116,9 +114,9 @@ class KeyboardConfirmDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'A keyboard or HID device was connected to Port ${port.port + 1}. '
-              'To protect the host from keystroke injection attacks, '
-              'operator confirmation is required before this device can communicate.',
+              'An HID device (keyboard, mouse, or receiver) was connected to '
+              'Port ${port.port + 1}. Operator confirmation is required before '
+              'this device can communicate with the host.',
               style: GoogleFonts.ibmPlexSans(
                 fontSize: 13,
                 color: HubColors.muted,
@@ -190,7 +188,7 @@ class KeyboardConfirmDialog extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          child: const Text('Confirm keyboard'),
+          child: const Text('Confirm HID'),
         ),
       ],
     );

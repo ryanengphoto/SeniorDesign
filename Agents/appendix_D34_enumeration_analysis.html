@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.3.4 — enumeration_analysis.sv</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>D.3.4 enumeration_analysis.sv</h2>
+  <p class="note">
+    Path: <code>FPGA/senior_design.srcs/sources_1/new/enumeration_analysis.sv</code>.
+    EP0 descriptor parse and suspicious-enumeration threat pulses.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <pre>`timescale 1ns / 1ps
+
+//////////////////////////////////////////////////////////////////////////////////
+// EP0 GET_DESCRIPTOR parse: VID/PID/classes and suspicious-enum threat pulses.
+//////////////////////////////////////////////////////////////////////////////////
+
+`include &quot;defines.svh&quot;
+
+module enumeration_analysis #(
+    parameter int REENUM_WINDOW_CYCLES_P = `REENUM_WINDOW_CYCLES,
+    parameter int REENUM_STORM_THRESH_P  = `REENUM_STORM_THRESHOLD
+) (
+    input  logic        clk,
+    input  logic        rst,
+
+    input  logic        line_attached,
+    input  logic        clear_telemetry,
+
+    input  logic        pkt_start,
+    input  logic        pkt_end,
+    input  logic [3:0]  pid,
+    input  logic [6:0]  addr,
+    input  logic [3:0]  endp,
+    input  logic        data_valid,
+    input  logic [7:0]  data,
+    input  logic        crc_ok,
+
+    output logic [15:0] vid,
+    output logic [15:0] pid_dev,
+    output logic [7:0]  dev_class,
+    output logic [7:0]  intf_class,
+    output logic [7:0]  intf_subclass,
+    output logic [7:0]  intf_protocol,
+    output logic        device_desc_valid,
+    output logic        intf_class_valid,
+    output logic        config_walk_done,
+    output logic        hid_keyboard_seen,
+    output logic [3:0]  hid_iface_count,
+    output logic [3:0]  msc_iface_count,
+    output logic        attached,
+
+    // One-cycle threat pulses.
+    output logic        desc_overflow_pulse,
+    output logic        composite_hid_msc_pulse,
+    output logic        multi_hid_pulse,
+    output logic        hid_keyboard_pulse,
+    output logic        reenum_storm_pulse
+);
+
+    assign attached = line_attached;
+
+    // Constants
+    localparam [3:0] PID_SETUP = 4&#x27;b1101;
+    localparam [3:0] PID_DATA0 = 4&#x27;b0011;
+    localparam [3:0] PID_DATA1 = 4&#x27;b1011;
+
+    localparam [7:0] REQ_GET_DESCRIPTOR = 8&#x27;h06;
+    localparam [7:0] DT_DEVICE          = 8&#x27;h01;
+    localparam [7:0] DT_CONFIGURATION   = 8&#x27;h02;
+    localparam [7:0] DT_INTERFACE       = 8&#x27;h04;
+
+    localparam [2:0] ST_IDLE       = 3&#x27;d0;
+    localparam [2:0] ST_SETUP_DATA = 3&#x27;d1;
+    localparam [2:0] ST_WAIT_DESC  = 3&#x27;d2;
+    localparam [2:0] ST_DESC_DATA  = 3&#x27;d3;
+    localparam [2:0] ST_SCAN_INTF  = 3&#x27;d4;
+
+    logic [2:0] state;
+    logic [3:0] setup_count;
+    logic [7:0] setup [0:7];
+    logic [7:0] want_dtype;
+    logic [7:0] want_len;
+    logic [7:0] got_len;
+    logic [7:0] mem [0:63];
+    logic [5:0] scan_i;
+    logic [3:0] scan_guard;
+    logic [15:0] w_total_length;
+    logic        overflow_latched;
+
+    logic [31:0] reenum_window_cnt;
+    logic [3:0]  reenum_count;
+    logic        reenum_storm_latched;
+
+    wire is_data = (pid == PID_DATA0) || (pid == PID_DATA1);
+
+    logic [7:0] dlen;
+    logic [7:0] dtype;
+    logic [7:0] iface_class_b;
+    logic [7:0] iface_sub_b;
+    logic [7:0] iface_proto_b;
+
+    assign dlen          = mem[scan_i];
+    assign dtype         = mem[scan_i + 6&#x27;d1];
+    assign iface_class_b = mem[scan_i + 6&#x27;d5];
+    assign iface_sub_b   = mem[scan_i + 6&#x27;d6];
+    assign iface_proto_b = mem[scan_i + 6&#x27;d7];
+
+    // Clears a descriptor state concisely.
+    task automatic clear_desc_state;
+        state             &lt;= ST_IDLE;
+        setup_count       &lt;= 4&#x27;d0;
+        want_dtype        &lt;= 8&#x27;d0;
+        want_len          &lt;= 8&#x27;d0;
+        got_len           &lt;= 8&#x27;d0;
+        scan_i            &lt;= 6&#x27;d0;
+        scan_guard        &lt;= 4&#x27;d0;
+        w_total_length    &lt;= 16&#x27;d0;
+        overflow_latched  &lt;= 1&#x27;b0;
+        vid               &lt;= 16&#x27;d0;
+        pid_dev           &lt;= 16&#x27;d0;
+        dev_class         &lt;= 8&#x27;d0;
+        intf_class        &lt;= 8&#x27;d0;
+        intf_subclass     &lt;= 8&#x27;d0;
+        intf_protocol     &lt;= 8&#x27;d0;
+        device_desc_valid &lt;= 1&#x27;b0;
+        intf_class_valid  &lt;= 1&#x27;b0;
+        config_walk_done  &lt;= 1&#x27;b0;
+        hid_keyboard_seen &lt;= 1&#x27;b0;
+        hid_iface_count   &lt;= 4&#x27;d0;
+        msc_iface_count   &lt;= 4&#x27;d0;
+    endtask
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            clear_desc_state();
+            desc_overflow_pulse     &lt;= 1&#x27;b0;
+            composite_hid_msc_pulse &lt;= 1&#x27;b0;
+            multi_hid_pulse         &lt;= 1&#x27;b0;
+            hid_keyboard_pulse      &lt;= 1&#x27;b0;
+            reenum_storm_pulse      &lt;= 1&#x27;b0;
+            reenum_window_cnt       &lt;= 32&#x27;d0;
+            reenum_count            &lt;= 4&#x27;d0;
+            reenum_storm_latched    &lt;= 1&#x27;b0;
+        end else begin
+            desc_overflow_pulse     &lt;= 1&#x27;b0;
+            composite_hid_msc_pulse &lt;= 1&#x27;b0;
+            multi_hid_pulse         &lt;= 1&#x27;b0;
+            hid_keyboard_pulse      &lt;= 1&#x27;b0;
+            reenum_storm_pulse      &lt;= 1&#x27;b0;
+
+            if (clear_telemetry) begin
+                clear_desc_state();
+
+                // Count disconnects inside the re-enum window.
+                if (reenum_window_cnt == 32&#x27;d0) begin
+                    reenum_window_cnt &lt;= REENUM_WINDOW_CYCLES_P;
+                    reenum_count      &lt;= 4&#x27;d1;
+                end else begin
+                    reenum_count &lt;= reenum_count + 4&#x27;d1;
+                    if ((32&#x27;(reenum_count) + 32&#x27;d1) &gt;= REENUM_STORM_THRESH_P &amp;&amp;
+                        !reenum_storm_latched) begin
+                        reenum_storm_latched &lt;= 1&#x27;b1;
+                        reenum_storm_pulse   &lt;= 1&#x27;b1;
+                    end
+                end
+            end else begin
+                if (reenum_window_cnt != 32&#x27;d0)
+                    reenum_window_cnt &lt;= reenum_window_cnt - 32&#x27;d1;
+                else
+                    reenum_count &lt;= 4&#x27;d0;
+
+                // New EP0 SETUP aborts in-flight descriptor collection.
+                if (pkt_end &amp;&amp; crc_ok &amp;&amp; (pid == PID_SETUP) &amp;&amp; (endp == 4&#x27;h0)) begin
+                    state       &lt;= ST_SETUP_DATA;
+                    setup_count &lt;= 4&#x27;d0;
+                end else begin
+                    // Main FSM to parse descriptors of startup data.
+                    case (state)
+                        ST_IDLE: ;
+
+                        ST_SETUP_DATA: begin
+                            if (pkt_start &amp;&amp; is_data)
+                                setup_count &lt;= 4&#x27;d0;
+
+                            if (data_valid &amp;&amp; setup_count &lt; 4&#x27;d8) begin
+                                setup[setup_count[2:0]] &lt;= data;
+                                setup_count             &lt;= setup_count + 4&#x27;d1;
+                            end
+
+                            if (pkt_end &amp;&amp; is_data) begin
+                                if (crc_ok &amp;&amp; setup_count == 4&#x27;d8 &amp;&amp;
+                                    setup[1] == REQ_GET_DESCRIPTOR) begin
+                                    want_dtype &lt;= setup[3];
+                                    if (setup[3] == DT_DEVICE) begin
+                                        want_len &lt;= 8&#x27;d18; // need 18 bytes next.
+                                        got_len  &lt;= 8&#x27;d0;
+                                        state    &lt;= ST_WAIT_DESC;
+                                    end else if (setup[3] == DT_CONFIGURATION) begin
+                                        if ({setup[7], setup[6]} &gt; 16&#x27;d512) begin
+                                            desc_overflow_pulse &lt;= 1&#x27;b1;
+                                            overflow_latched    &lt;= 1&#x27;b1;
+                                        end
+                                        if ((setup[7] != 8&#x27;d0) || (setup[6] == 8&#x27;d0) ||
+                                            (setup[6] &gt; 8&#x27;d64))
+                                            want_len &lt;= 8&#x27;d64;
+                                        else
+                                            want_len &lt;= setup[6];
+                                        got_len &lt;= 8&#x27;d0;
+                                        // New config GET resets interface walk state.
+                                        hid_iface_count   &lt;= 4&#x27;d0;
+                                        msc_iface_count   &lt;= 4&#x27;d0;
+                                        hid_keyboard_seen &lt;= 1&#x27;b0;
+                                        intf_class_valid  &lt;= 1&#x27;b0;
+                                        intf_class        &lt;= 8&#x27;d0;
+                                        intf_subclass     &lt;= 8&#x27;d0;
+                                        intf_protocol     &lt;= 8&#x27;d0;
+                                        config_walk_done  &lt;= 1&#x27;b0;
+                                        state             &lt;= ST_WAIT_DESC;
+                                    end else
+                                        state &lt;= ST_IDLE;
+                                end else
+                                    state &lt;= ST_IDLE;
+                            end
+                        end
+
+                        ST_WAIT_DESC: begin
+                            if (pkt_start &amp;&amp; is_data)
+                                state &lt;= ST_DESC_DATA;
+                        end
+
+                        ST_DESC_DATA: begin
+                            if (data_valid &amp;&amp; got_len &lt; 8&#x27;d64) begin
+                                mem[got_len[5:0]] &lt;= data;
+                                got_len           &lt;= got_len + 8&#x27;d1; // increment length on each byte until done.
+                            end
+
+                            if (pkt_end &amp;&amp; is_data) begin
+                                if (!crc_ok) begin
+                                    state &lt;= ST_IDLE;
+                                // Done when host wLength is met, or short config packet
+                                // already contains full wTotalLength (≤64 B buffer).
+                                end else if ((got_len &gt;= want_len) ||
+                                             ((want_dtype == DT_CONFIGURATION) &amp;&amp;
+                                              (got_len &gt;= 8&#x27;d4) &amp;&amp;
+                                              ({mem[3], mem[2]} &lt;= 16&#x27;d64) &amp;&amp;
+                                              (got_len &gt;= {mem[3], mem[2]}))) begin
+                                    if (want_dtype == DT_DEVICE) begin
+                                        dev_class         &lt;= mem[4];
+                                        vid               &lt;= {mem[9], mem[8]};
+                                        pid_dev           &lt;= {mem[11], mem[10]};
+                                        device_desc_valid &lt;= 1&#x27;b1;
+                                        state             &lt;= ST_IDLE;
+                                    end else if (want_dtype == DT_CONFIGURATION) begin
+                                        w_total_length &lt;= {mem[3], mem[2]};
+                                        if ({mem[3], mem[2]} &gt; 16&#x27;d512 &amp;&amp; !overflow_latched) begin
+                                            desc_overflow_pulse &lt;= 1&#x27;b1;
+                                            overflow_latched    &lt;= 1&#x27;b1;
+                                        end
+                                        scan_i     &lt;= 6&#x27;d0;
+                                        scan_guard &lt;= 4&#x27;d0;
+                                        state      &lt;= ST_SCAN_INTF;
+                                    end else
+                                        state &lt;= ST_IDLE;
+                                end else begin
+                                    state &lt;= ST_WAIT_DESC;
+                                end
+                            end
+                        end
+
+                        ST_SCAN_INTF: begin
+                            scan_guard &lt;= scan_guard + 4&#x27;d1;
+                            if ((scan_i + 6&#x27;d5) &gt;= got_len[5:0] || scan_guard == 4&#x27;d15) begin
+                                config_walk_done &lt;= 1&#x27;b1;
+                                if ((hid_iface_count &gt; 4&#x27;d0) &amp;&amp; (msc_iface_count &gt; 4&#x27;d0))
+                                    composite_hid_msc_pulse &lt;= 1&#x27;b1;
+                                if (hid_iface_count &gt; 4&#x27;d1)
+                                    multi_hid_pulse &lt;= 1&#x27;b1;
+                                state &lt;= ST_IDLE;
+                            end else if (dlen == 8&#x27;d0) begin
+                                config_walk_done &lt;= 1&#x27;b1;
+                                if ((hid_iface_count &gt; 4&#x27;d0) &amp;&amp; (msc_iface_count &gt; 4&#x27;d0))
+                                    composite_hid_msc_pulse &lt;= 1&#x27;b1;
+                                if (hid_iface_count &gt; 4&#x27;d1)
+                                    multi_hid_pulse &lt;= 1&#x27;b1;
+                                state &lt;= ST_IDLE;
+                            end else if (dtype == DT_INTERFACE) begin
+                                if (!intf_class_valid) begin
+                                    intf_class       &lt;= iface_class_b;
+                                    intf_subclass    &lt;= iface_sub_b;
+                                    intf_protocol    &lt;= iface_proto_b;
+                                    intf_class_valid &lt;= 1&#x27;b1;
+                                end
+                                if (iface_class_b == `USB_CLASS_HID) begin
+                                    hid_iface_count &lt;= hid_iface_count + 4&#x27;d1;
+                                    if (!hid_keyboard_seen) begin
+                                        hid_keyboard_seen  &lt;= 1&#x27;b1;
+                                        hid_keyboard_pulse &lt;= 1&#x27;b1;
+                                    end
+                                end else if (iface_class_b == `USB_CLASS_MSC) begin
+                                    msc_iface_count &lt;= msc_iface_count + 4&#x27;d1;
+                                end
+                                scan_i &lt;= scan_i + dlen[5:0];
+                            end else begin
+                                scan_i &lt;= scan_i + dlen[5:0];
+                            end
+                        end
+
+                        default: state &lt;= ST_IDLE;
+                    endcase
+                end
+            end
+        end
+    end
+
+`ifndef VERILATOR
+    // synthesis translate_off
+    enumeration_analysis_sva u_enum_sva (
+        .clk               (clk),
+        .rst               (rst),
+        .clear_telemetry   (clear_telemetry),
+        .state             (state),
+        .attached          (attached),
+        .device_desc_valid (device_desc_valid),
+        .intf_class_valid  (intf_class_valid)
+    );
+    // synthesis translate_on
+`endif
+
+endmodule
+</pre>
+</body>
+</html>

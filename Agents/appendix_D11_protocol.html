@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.1.1 — protocol.dart</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h1 { font-size: 14pt; margin: 0 0 6pt; }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Appendix D.1 — Host Operator Console (Flutter)</h1>
+  <p class="note">
+    Core host software for the operator console: UART JSON protocol, serial
+    transport, hub service, and main dashboard UI.
+    Additional GUI sources (shell, event log/DB, mock device, tests):
+    <a href="https://github.com/ryanengphoto/SeniorDesign">https://github.com/ryanengphoto/SeniorDesign</a>
+    under <code>GUI/app/lib/</code>.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <h2>D.1.1 protocol.dart</h2>
+  <p class="note">
+    Path: <code>GUI/app/lib/protocol.dart</code>.
+    Host ↔ MCU newline-delimited JSON models and telemetry line buffer.
+  </p>
+  <pre>/// Host ↔ MCU UART protocol.
+library;
+
+import &#x27;dart:convert&#x27;;
+import &#x27;dart:typed_data&#x27;;
+
+/// Lenient JSON helpers — UART/CDC peers may emit ints as doubles/strings.
+int? _jsonInt(Object? value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is num) {
+    return value.toInt();
+  }
+  if (value is String) {
+    return int.tryParse(value.trim());
+  }
+  return null;
+}
+
+String _jsonString(Object? value, [String fallback = &#x27;&#x27;]) {
+  if (value == null) {
+    return fallback;
+  }
+  if (value is String) {
+    return value;
+  }
+  return value.toString();
+}
+
+Map&lt;String, dynamic&gt;? _jsonMap(Object? value) {
+  if (value is Map&lt;String, dynamic&gt;) {
+    return value;
+  }
+  if (value is Map) {
+    return Map&lt;String, dynamic&gt;.from(value);
+  }
+  return null;
+}
+
+enum PortState {
+  disconnected,
+  authorized,
+  quarantined,
+  manualBlocked,
+  pendingHidConfirm;
+
+  String get wireName =&gt; switch (this) {
+        PortState.disconnected =&gt; &#x27;DISCONNECTED&#x27;,
+        PortState.authorized =&gt; &#x27;AUTHORIZED&#x27;,
+        PortState.quarantined =&gt; &#x27;QUARANTINED&#x27;,
+        PortState.manualBlocked =&gt; &#x27;MANUAL_BLOCKED&#x27;,
+        PortState.pendingHidConfirm =&gt; &#x27;PENDING_HID_CONFIRM&#x27;,
+      };
+
+  String get label =&gt; wireName.replaceAll(&#x27;_&#x27;, &#x27; &#x27;);
+
+  static PortState fromWireName(String name) {
+    for (final state in PortState.values) {
+      if (state.wireName == name) {
+        return state;
+      }
+    }
+    return PortState.disconnected;
+  }
+}
+
+enum ThreatCode {
+  noFault(0),
+  unauthorizedHid(1),
+  keystrokeBurst(2),
+  cooldownBurst(3),
+  descriptorOverflow(4),
+  crcTokenFault(5),
+  bitStuffError(6),
+  manualHostKill(7);
+
+  const ThreatCode(this.value);
+  final int value;
+
+  /// Wire / log identifier.
+  String get name =&gt; switch (this) {
+        ThreatCode.noFault =&gt; &#x27;NO_FAULT&#x27;,
+        ThreatCode.unauthorizedHid =&gt; &#x27;UNAUTHORIZED_HID&#x27;,
+        ThreatCode.keystrokeBurst =&gt; &#x27;KEYSTROKE_BURST&#x27;,
+        ThreatCode.cooldownBurst =&gt; &#x27;COOLDOWN_BURST&#x27;,
+        ThreatCode.descriptorOverflow =&gt; &#x27;DESCRIPTOR_OVERFLOW&#x27;,
+        ThreatCode.crcTokenFault =&gt; &#x27;CRC_TOKEN_FAULT&#x27;,
+        ThreatCode.bitStuffError =&gt; &#x27;BIT_STUFF_ERROR&#x27;,
+        ThreatCode.manualHostKill =&gt; &#x27;MANUAL_HOST_KILL&#x27;,
+      };
+
+  /// Short operator-facing title.
+  String get summary =&gt; switch (this) {
+        ThreatCode.noFault =&gt; &#x27;No fault&#x27;,
+        ThreatCode.unauthorizedHid =&gt; &#x27;Unauthorized HID&#x27;,
+        ThreatCode.keystrokeBurst =&gt; &#x27;Keystroke burst&#x27;,
+        ThreatCode.cooldownBurst =&gt; &#x27;Cooldownoldown burst&#x27;,
+        ThreatCode.descriptorOverflow =&gt; &#x27;Descriptor overflow&#x27;,
+        ThreatCode.crcTokenFault =&gt; &#x27;CRC / token fault&#x27;,
+        ThreatCode.bitStuffError =&gt; &#x27;Bit-stuff error&#x27;,
+        ThreatCode.manualHostKill =&gt; &#x27;Manual isolate&#x27;,
+      };
+
+  /// One-line explanation of what tripped.
+  String get detail =&gt; switch (this) {
+        ThreatCode.noFault =&gt; &#x27;Normal operation&#x27;,
+        ThreatCode.unauthorizedHid =&gt;
+          &#x27;HID interface (class 0x03) on a storage-only port&#x27;,
+        ThreatCode.keystrokeBurst =&gt;
+          &#x27;Keystrokes faster than the human typing bound&#x27;,
+        ThreatCode.cooldownBurst =&gt;
+          &#x27;Keystrokes during the post-enumeration cooldown window&#x27;,
+        ThreatCode.descriptorOverflow =&gt;
+          &#x27;USB descriptor length overflow or mismatch&#x27;,
+        ThreatCode.crcTokenFault =&gt; &#x27;USB token or data CRC failure&#x27;,
+        ThreatCode.bitStuffError =&gt; &#x27;USB bit-stuffing violation on the wire&#x27;,
+        ThreatCode.manualHostKill =&gt; &#x27;Operator isolated this port&#x27;,
+      };
+
+  static ThreatCode fromValue(int value) {
+    return ThreatCode.values.firstWhere(
+      (code) =&gt; code.value == value,
+      orElse: () =&gt; ThreatCode.noFault,
+    );
+  }
+
+  static String nameFor(int value) =&gt; fromValue(value).name;
+
+  static String summaryFor(int value) =&gt; fromValue(value).summary;
+
+  static String detailFor(int value) =&gt; fromValue(value).detail;
+}
+
+/// Common host UART baud rates for the console picker.
+abstract final class SerialBaud {
+  static const int defaultRate = 115200;
+  static const List&lt;int&gt; choices = [
+    9600,
+    19200,
+    38400,
+    57600,
+    115200,
+    230400,
+  ];
+}
+
+/// USB class code labels for operator display (bDeviceClass / bInterfaceClass).
+abstract final class UsbClass {
+  static int? _parse(String hex) {
+    final normalized = hex.trim().toLowerCase();
+    if (normalized.startsWith(&#x27;0x&#x27;)) {
+      return int.tryParse(normalized.substring(2), radix: 16);
+    }
+    return int.tryParse(normalized, radix: 16) ?? int.tryParse(normalized);
+  }
+
+  /// Short label for notable classes; null for 0x00 / unknown (show hex only).
+  static String? shortNameForHex(String hex) {
+    final value = _parse(hex);
+    if (value == null || value == 0x00) {
+      return null;
+    }
+    return switch (value) {
+      0x01 =&gt; &#x27;Audio&#x27;,
+      0x02 =&gt; &#x27;CDC&#x27;,
+      0x03 =&gt; &#x27;HID&#x27;,
+      0x06 =&gt; &#x27;Image&#x27;,
+      0x07 =&gt; &#x27;Printer&#x27;,
+      0x08 =&gt; &#x27;Storage&#x27;,
+      0x09 =&gt; &#x27;Hub&#x27;,
+      0x0A =&gt; &#x27;CDC&#x27;,
+      0x0E =&gt; &#x27;Video&#x27;,
+      0xE0 =&gt; &#x27;Wireless&#x27;,
+      0xFF =&gt; &#x27;Vendor&#x27;,
+      _ =&gt; null,
+    };
+  }
+
+  /// Compact single-line value: `0x03 HID` or just `0x00`.
+  static String display(String hex) {
+    final label = shortNameForHex(hex);
+    return label == null ? hex : &#x27;$hex $label&#x27;;
+  }
+}
+
+enum CommandType {
+  isolatePort,
+  restorePort,
+  clearFault,
+  /// Operator confirm for HID-confirm hold.
+  confirmHid;
+
+  String get wireName =&gt; switch (this) {
+        CommandType.isolatePort =&gt; &#x27;isolate_port&#x27;,
+        CommandType.restorePort =&gt; &#x27;restore_port&#x27;,
+        CommandType.clearFault =&gt; &#x27;clear_fault&#x27;,
+        CommandType.confirmHid =&gt; &#x27;confirm_hid&#x27;,
+      };
+
+  static CommandType? fromWireName(String name) {
+    for (final cmd in CommandType.values) {
+      if (cmd.wireName == name) {
+        return cmd;
+      }
+    }
+    return null;
+  }
+}
+
+/// Host → MCU command line: `{&quot;type&quot;:&quot;command&quot;,&quot;cmd&quot;:&quot;...&quot;,&quot;port&quot;:N}\n`
+class HostCommand {
+  const HostCommand({required this.cmd, required this.port});
+
+  final CommandType cmd;
+  final int port;
+
+  Map&lt;String, dynamic&gt; toJson() =&gt; {
+        &#x27;type&#x27;: &#x27;command&#x27;,
+        &#x27;cmd&#x27;: cmd.wireName,
+        &#x27;port&#x27;: port,
+      };
+
+  String toWireLine() =&gt; &#x27;${jsonEncode(toJson())}\n&#x27;;
+
+  static HostCommand fromJson(Map&lt;String, dynamic&gt; json) {
+    final parsed = tryParse(json);
+    if (parsed == null) {
+      throw FormatException(&#x27;invalid host command: $json&#x27;);
+    }
+    return parsed;
+  }
+
+  /// Null on bad shape — never throws.
+  static HostCommand? tryParse(Map&lt;String, dynamic&gt; json) {
+    try {
+      final type = json[&#x27;type&#x27;];
+      if (type != null &amp;&amp; type != &#x27;command&#x27;) {
+        return null;
+      }
+      final cmd = CommandType.fromWireName(_jsonString(json[&#x27;cmd&#x27;]));
+      final port = _jsonInt(json[&#x27;port&#x27;]);
+      if (cmd == null || port == null) {
+        return null;
+      }
+      return HostCommand(cmd: cmd, port: port);
+    } on Object {
+      return null;
+    }
+  }
+}
+
+class PortStatus {
+  const PortStatus({
+    required this.port,
+    required this.state,
+    required this.threatCode,
+    required this.vid,
+    required this.pid,
+    required this.devClass,
+    required this.intClass,
+  });
+
+  final int port;
+  final PortState state;
+  final int threatCode;
+  final String vid;
+  final String pid;
+  final String devClass;
+  final String intClass;
+
+  PortStatus copyWith({
+    PortState? state,
+    int? threatCode,
+    String? vid,
+    String? pid,
+    String? devClass,
+    String? intClass,
+  }) {
+    return PortStatus(
+      port: port,
+      state: state ?? this.state,
+      threatCode: threatCode ?? this.threatCode,
+      vid: vid ?? this.vid,
+      pid: pid ?? this.pid,
+      devClass: devClass ?? this.devClass,
+      intClass: intClass ?? this.intClass,
+    );
+  }
+
+  Map&lt;String, dynamic&gt; toJson() =&gt; {
+        &#x27;port&#x27;: port,
+        &#x27;state&#x27;: state.wireName,
+        &#x27;threat_code&#x27;: threatCode,
+        &#x27;vid&#x27;: vid,
+        &#x27;pid&#x27;: pid,
+        &#x27;dev_class&#x27;: devClass,
+        &#x27;int_class&#x27;: intClass,
+      };
+
+  factory PortStatus.fromJson(Map&lt;String, dynamic&gt; json) {
+    final port = _jsonInt(json[&#x27;port&#x27;]);
+    final threat = _jsonInt(json[&#x27;threat_code&#x27;]) ?? 0;
+    if (port == null) {
+      throw FormatException(&#x27;port status missing port&#x27;);
+    }
+    return PortStatus(
+      port: port,
+      state: PortState.fromWireName(_jsonString(json[&#x27;state&#x27;], &#x27;DISCONNECTED&#x27;)),
+      threatCode: threat,
+      vid: _jsonString(json[&#x27;vid&#x27;], &#x27;0x0000&#x27;),
+      pid: _jsonString(json[&#x27;pid&#x27;], &#x27;0x0000&#x27;),
+      devClass: _jsonString(json[&#x27;dev_class&#x27;], &#x27;0x00&#x27;),
+      intClass: _jsonString(json[&#x27;int_class&#x27;], &#x27;0x00&#x27;),
+    );
+  }
+}
+
+class TelemetryFrame {
+  const TelemetryFrame({
+    required this.timestampMs,
+    required this.ports,
+  });
+
+  final int timestampMs;
+  final List&lt;PortStatus&gt; ports;
+
+  Map&lt;String, dynamic&gt; toJson() =&gt; {
+        &#x27;timestamp_ms&#x27;: timestampMs,
+        &#x27;ports&#x27;: ports.map((p) =&gt; p.toJson()).toList(growable: false),
+      };
+
+  factory TelemetryFrame.fromJson(Map&lt;String, dynamic&gt; json) {
+    final timestamp = _jsonInt(json[&#x27;timestamp_ms&#x27;]);
+    final rawPorts = json[&#x27;ports&#x27;];
+    if (timestamp == null || rawPorts is! List) {
+      throw FormatException(&#x27;telemetry missing timestamp_ms/ports&#x27;);
+    }
+    final ports = &lt;PortStatus&gt;[];
+    for (final e in rawPorts) {
+      final map = _jsonMap(e);
+      if (map == null) {
+        throw FormatException(&#x27;port entry is not an object&#x27;);
+      }
+      ports.add(PortStatus.fromJson(map));
+    }
+    return TelemetryFrame(timestampMs: timestamp, ports: ports);
+  }
+
+  /// Parse one newline-delimited telemetry line. Returns null on bad JSON —
+  /// never throws (safe for UART byte pumps).
+  static TelemetryFrame? tryParseLine(String line) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(trimmed);
+      final map = _jsonMap(decoded);
+      if (map == null) {
+        return null;
+      }
+      return TelemetryFrame.fromJson(map);
+    } on Object {
+      return null;
+    }
+  }
+}
+
+/// Accumulates UART bytes into newline-delimited [TelemetryFrame]s.
+///
+/// Bad lines and malformed UTF-8 are skipped; [push] never throws.
+class TelemetryLineBuffer {
+  final StringBuffer _buf = StringBuffer();
+
+  /// Feed raw UART bytes; returns newly completed frames (may be empty).
+  List&lt;TelemetryFrame&gt; push(List&lt;int&gt; data) {
+    try {
+      _buf.write(utf8.decode(data, allowMalformed: true));
+      var content = _buf.toString();
+      final out = &lt;TelemetryFrame&gt;[];
+      var newline = content.indexOf(&#x27;\n&#x27;);
+      while (newline &gt;= 0) {
+        final line = content.substring(0, newline);
+        content = content.substring(newline + 1);
+        final frame = TelemetryFrame.tryParseLine(line);
+        if (frame != null) {
+          out.add(frame);
+        }
+        newline = content.indexOf(&#x27;\n&#x27;);
+      }
+      _buf
+        ..clear()
+        ..write(content);
+      return out;
+    } on Object {
+      _buf.clear();
+      return const [];
+    }
+  }
+
+  /// Feed a UTF-8 string (tests / simulators).
+  List&lt;TelemetryFrame&gt; pushString(String chunk) =&gt;
+      push(Uint8List.fromList(utf8.encode(chunk)));
+
+  void clear() =&gt; _buf.clear();
+}
+
+class SecurityEvent {
+  const SecurityEvent({
+    this.id,
+    required this.at,
+    required this.port,
+    required this.threatCode,
+    required this.threatName,
+    required this.state,
+    required this.message,
+  });
+
+  /// Drift row id when persisted; null for not-yet-written events.
+  final int? id;
+
+  /// Wall-clock time when the console recorded the event (not MCU session ms).
+  final DateTime at;
+
+  /// Downstream hub port 0–3. Legacy host-link rows may use [systemPort].
+  final int port;
+  final int threatCode;
+  final String threatName;
+  final PortState state;
+  final String message;
+
+  /// Marker for legacy host/UART status rows (no longer logged).
+  static const int systemPort = -1;
+
+  /// True for host/UART link noise (filtered out of the security log).
+  bool get isSystem =&gt; port &lt; 0 || isHostLinkMessage(message);
+
+  /// Operator-facing port label (`Port 1` … or `System`).
+  String get portLabel =&gt; isSystem ? &#x27;System&#x27; : &#x27;Port ${port + 1}&#x27;;
+
+  /// Bold threat title for the log; null when there is no real threat.
+  /// Manual isolate is operator action — message alone is enough (no title).
+  String? get threatHeadline {
+    if (threatCode &lt;= 0 ||
+        threatCode == ThreatCode.manualHostKill.value) {
+      return null;
+    }
+    return ThreatCode.summaryFor(threatCode);
+  }
+
+  /// Host transport / COM picker messages (not a downstream hub port).
+  static bool isHostLinkMessage(String message) {
+    final m = message.trimLeft();
+    return m.startsWith(&#x27;UART &#x27;) ||
+        m.startsWith(&#x27;Serial port &#x27;) ||
+        m.startsWith(&#x27;Reconnect failed&#x27;) ||
+        m.startsWith(&#x27;Port switch failed&#x27;) ||
+        m.startsWith(&#x27;Baud rate &#x27;);
+  }
+
+  /// Normalize legacy DB rows that stored system events as port 0.
+  SecurityEvent normalized() {
+    if (port &lt; 0 || !isHostLinkMessage(message)) {
+      return this;
+    }
+    return copyWith(port: systemPort);
+  }
+
+  SecurityEvent copyWith({int? id, int? port}) {
+    return SecurityEvent(
+      id: id ?? this.id,
+      at: at,
+      port: port ?? this.port,
+      threatCode: threatCode,
+      threatName: threatName,
+      state: state,
+      message: message,
+    );
+  }
+
+  /// `YYYY-MM-DD HH:MM:SS` for the event log UI.
+  String get formattedAt {
+    String two(int n) =&gt; n.toString().padLeft(2, &#x27;0&#x27;);
+    return &#x27;${at.year}-${two(at.month)}-${two(at.day)} &#x27;
+        &#x27;${two(at.hour)}:${two(at.minute)}:${two(at.second)}&#x27;;
+  }
+}
+</pre>
+</body>
+</html>

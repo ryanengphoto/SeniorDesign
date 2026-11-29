@@ -7,7 +7,7 @@ import 'protocol.dart';
 ///
 /// Demo script:
 /// - Port 0 starts as an authorized flash drive
-/// - Port 1: HID → PENDING_HID_CONFIRM (~5s); operator Confirm keyboard
+/// - Port 1: HID → PENDING_HID_CONFIRM (~5s); operator Confirm HID
 class MockDevice implements HubDevice {
   MockDevice() {
     _ports = [
@@ -132,7 +132,7 @@ class MockDevice implements HubDevice {
       return (
         port.state,
         port.threatCode,
-        'Clear fault ignored — use Confirm keyboard',
+        'Clear fault ignored — use Confirm HID',
       );
     }
     if (port.threatCode == ThreatCode.noFault.value) {

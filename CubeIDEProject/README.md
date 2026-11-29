@@ -1,8 +1,13 @@
-# Nucleo CubeIDE MCU demo
+# Nucleo CubeIDE MCU demos
 
 **NUCLEO-F411RE** management-plane firmware (STM32CubeIDE / HAL). Intended as a Nucleo bench twin of the Black Pill PlatformIO SPI bring-up in `Firmware/`.
 
-## Honesty
+| Folder | Host link | Notes |
+| --- | --- | --- |
+| `Group19_MCU_Demo/` | USART1 → CP2102 | Current working UART demo |
+| `Group19_MCU_USB_CDC_Proto/` | USB CDC on PA11/PA12 | Prototype USER_CODE + CubeMX steps; does **not** overwrite the UART tree |
+
+## Honesty (UART demo: `Group19_MCU_Demo`)
 
 | Path | Status |
 | --- | --- |
@@ -32,3 +37,7 @@ See **MCU option B** in [`wiring.md`](../wiring.md):
 ## Build / flash
 
 Open `Group19_MCU_Demo/` in STM32CubeIDE → Build → Run/Debug (ST-LINK SWD).
+
+## USB CDC prototype
+
+See [`Group19_MCU_USB_CDC_Proto/README.md`](Group19_MCU_USB_CDC_Proto/README.md): create a **new** CubeMX USB Device CDC project, drop in `USER_CODE/`, wire a USB breakout to **CN10-12/14** (PA12/PA11).

@@ -4,7 +4,8 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
-/// Lenient JSON helpers
+/// Lenient JSON helpers — UART/CDC peers may emit ints as doubles/strings.
+int? _jsonInt(Object? value) {
   if (value is int) {
     return value;
   }

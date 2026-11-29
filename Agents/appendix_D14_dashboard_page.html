@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.1.4 — dashboard_page.dart</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>D.1.4 dashboard_page.dart</h2>
+  <p class="note">
+    Path: <code>GUI/app/lib/dashboard_page.dart</code>.
+    Live port console: downstream port cards and optional event-log sidebar.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <pre>import &#x27;package:flutter/material.dart&#x27;;
+import &#x27;package:google_fonts/google_fonts.dart&#x27;;
+
+import &#x27;hub_service.dart&#x27;;
+import &#x27;protocol.dart&#x27;;
+import &#x27;theme.dart&#x27;;
+import &#x27;widgets/event_log.dart&#x27;;
+import &#x27;widgets/port_card.dart&#x27;;
+
+/// Downstream port cards and optional event-log sidebar.
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({
+    super.key,
+    required this.hub,
+    required this.telemetry,
+    required this.events,
+    this.onRequestConfirmKeyboard,
+  });
+
+  final HubService hub;
+  final TelemetryFrame? telemetry;
+  final List&lt;SecurityEvent&gt; events;
+  final void Function(PortStatus port)? onRequestConfirmKeyboard;
+
+  @override
+  State&lt;DashboardPage&gt; createState() =&gt; _DashboardPageState();
+}
+
+class _DashboardPageState extends State&lt;DashboardPage&gt; {
+  bool _showLog = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final telemetry = widget.telemetry;
+    final hub = widget.hub;
+    final events = widget.events;
+    final onRequestConfirmKeyboard = widget.onRequestConfirmKeyboard;
+    final ports = telemetry?.ports ??
+        List.generate(
+          4,
+          (i) =&gt; PortStatus(
+            port: i,
+            state: PortState.disconnected,
+            threatCode: 0,
+            vid: &#x27;0x0000&#x27;,
+            pid: &#x27;0x0000&#x27;,
+            devClass: &#x27;0x00&#x27;,
+            intClass: &#x27;0x00&#x27;,
+          ),
+        );
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1400),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth &gt;= 960;
+              final portsPane = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        &#x27;Downstream ports&#x27;,
+                        style: GoogleFonts.ibmPlexSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () =&gt; setState(() =&gt; _showLog = !_showLog),
+                        icon: Icon(
+                          _showLog
+                              ? Icons.view_sidebar_outlined
+                              : Icons.view_sidebar,
+                          size: 16,
+                        ),
+                        label: Text(_showLog ? &#x27;Hide log&#x27; : &#x27;Show log&#x27;),
+                        style: TextButton.styleFrom(
+                          foregroundColor: HubColors.muted,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          textStyle: GoogleFonts.ibmPlexSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: ports.length,
+                      separatorBuilder: (_, _) =&gt; const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final port = ports[index];
+                        return PortCard(
+                          port: port,
+                          onCommand: hub.handleCommand,
+                          onRequestConfirmKeyboard:
+                              onRequestConfirmKeyboard != null
+                                  ? () =&gt; onRequestConfirmKeyboard(port)
+                                  : null,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+
+              final logPane = EventLogPanel(
+                events: events,
+                onClearAll: hub.clearAllEvents,
+                onDeleteEvent: hub.deleteEvent,
+                onClose: () =&gt; setState(() =&gt; _showLog = false),
+              );
+
+              if (!_showLog) {
+                return portsPane;
+              }
+
+              if (!wide) {
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: constraints.maxHeight * 0.58,
+                      child: portsPane,
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(child: logPane),
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 2, child: portsPane),
+                  const SizedBox(width: 24),
+                  Expanded(child: logPane),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+</pre>
+</body>
+</html>

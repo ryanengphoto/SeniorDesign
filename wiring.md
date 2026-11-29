@@ -158,6 +158,19 @@ Same crossing as Black Pill. 115200 8-N-1. Pick the **CP2102** COM port in the G
 
 CN10 pin numbers: ST Morpho connector on the **right** edge of the board (UM1724 Fig. 18 / Table 16 family). Confirm silkscreen against the Nucleo pinout card if unsure.
 
+### Host USB CDC prototype (optional — no CP2102)
+
+Alternate host link for `CubeIDEProject/Group19_MCU_USB_CDC_Proto/` (does **not** replace the UART demo). Nucleo has no user USB socket — use a **USB female breakout** on **PA11/PA12**. This is a separate cable from the FPGA tap breakout below.
+
+| USB breakout | Nucleo | Morpho |
+| --- | --- | --- |
+| **D+** | **PA12** | **CN10-12** |
+| **D−** | **PA11** | **CN10-14** |
+| **GND** | **GND** | **CN10-20** (or any GND) |
+| **VBUS/5V** | — | leave disconnected |
+
+Keep ST-LINK USB for power/SWD. CubeMX must set USB clock to **48 MHz** (PLLQ=7 with the usual 84 MHz SYSCLK PLL). Full steps: [`CubeIDEProject/Group19_MCU_USB_CDC_Proto/README.md`](CubeIDEProject/Group19_MCU_USB_CDC_Proto/README.md).
+
 ---
 
 ## USB breakout → FPGA (parallel tap)

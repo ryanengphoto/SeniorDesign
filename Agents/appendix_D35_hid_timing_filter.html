@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.3.5 — hid_timing_filter.sv</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>D.3.5 hid_timing_filter.sv</h2>
+  <p class="note">
+    Path: <code>FPGA/senior_design.srcs/sources_1/new/hid_timing_filter.sv</code>.
+    Keystroke-burst and post-enumeration cooldown detection.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <pre>`timescale 1ns / 1ps
+
+//////////////////////////////////////////////////////////////////////////////////
+// Post-approve HID timing: keystroke burst and post-enum cooldown burst detection.
+//////////////////////////////////////////////////////////////////////////////////
+
+`include &quot;defines.svh&quot;
+
+module hid_timing_filter #(
+    parameter int MIN_INTERVAL_CYCLES = `HID_MIN_INTERVAL_CYCLES,
+    parameter int QUARANTINE_CYCLES   = `HID_QUARANTINE_CYCLES
+) (
+    input  logic       clk,
+    input  logic       rst,
+
+    input  logic       enable,            // approved &amp;&amp; HID-allowed policy
+    input  logic       config_walk_done,  // starts post-enum cooldown window
+    input  logic       hid_present,
+
+    input  logic       pkt_start,
+    input  logic       pkt_end,
+    input  logic [3:0] pid,
+    input  logic [3:0] endp,
+    input  logic       data_valid,
+    input  logic [7:0] data,
+    input  logic       crc_ok,
+
+    output logic       keystroke_burst_pulse,
+    output logic       cooldown_burst_pulse
+);
+
+    localparam [3:0] PID_DATA0 = 4&#x27;b0011;
+    localparam [3:0] PID_DATA1 = 4&#x27;b1011;
+    localparam [2:0] BURST_NEED = 3&#x27;d3;  // pulse when streak reaches &gt;3 fast keys
+
+    wire is_data = (pid == PID_DATA0) || (pid == PID_DATA1);
+
+    logic        in_report;
+    logic [3:0]  byte_idx;
+    logic [7:0]  report [0:7];
+    logic [7:0]  prev_keys [0:5];
+    logic        have_prev;
+    logic [31:0] since_last_key;
+    logic [31:0] since_config;
+    logic        cooldown_active;
+    logic [2:0]  fast_streak;
+    logic        saw_config;
+
+    // Combinational key-down detect from assembled 8-byte boot report
+    logic report_key_down;
+    always_comb begin
+        report_key_down = 1&#x27;b0;
+        for (int kc = 0; kc &lt; 6; kc++) begin
+            if (report[kc + 2] != 8&#x27;d0) begin
+                if (!have_prev)
+                    report_key_down = 1&#x27;b1;
+                else if (report[kc + 2] != prev_keys[kc])
+                    report_key_down = 1&#x27;b1;
+            end
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            in_report              &lt;= 1&#x27;b0;
+            byte_idx               &lt;= 4&#x27;d0;
+            have_prev              &lt;= 1&#x27;b0;
+            since_last_key         &lt;= 32&#x27;hFFFF_FFFF;
+            since_config           &lt;= 32&#x27;d0;
+            cooldown_active        &lt;= 1&#x27;b0;
+            saw_config             &lt;= 1&#x27;b0;
+            fast_streak            &lt;= 3&#x27;d0;
+            keystroke_burst_pulse  &lt;= 1&#x27;b0;
+            cooldown_burst_pulse   &lt;= 1&#x27;b0;
+            for (int kf = 0; kf &lt; 6; kf++)
+                prev_keys[kf] &lt;= 8&#x27;d0;
+            for (int kr = 0; kr &lt; 8; kr++)
+                report[kr] &lt;= 8&#x27;d0;
+        end else begin
+            keystroke_burst_pulse &lt;= 1&#x27;b0;
+            cooldown_burst_pulse  &lt;= 1&#x27;b0;
+
+            // Post-enum cooldown; re-arm when config_walk_done drops then rises.
+            if (!config_walk_done) begin
+                saw_config &lt;= 1&#x27;b0;
+            end else if (!saw_config) begin
+                saw_config      &lt;= 1&#x27;b1;
+                since_config    &lt;= 32&#x27;d0;
+                cooldown_active &lt;= 1&#x27;b1;
+            end else if (cooldown_active) begin
+                if (since_config &gt;= QUARANTINE_CYCLES)
+                    cooldown_active &lt;= 1&#x27;b0;
+                else
+                    since_config &lt;= since_config + 32&#x27;d1;
+            end
+
+            if (since_last_key != 32&#x27;hFFFF_FFFF &amp;&amp;
+                since_last_key &lt; 32&#x27;hFFFF_FFFE)
+                since_last_key &lt;= since_last_key + 32&#x27;d1;
+
+            if (!enable || !hid_present) begin
+                in_report   &lt;= 1&#x27;b0;
+                byte_idx    &lt;= 4&#x27;d0;
+                fast_streak &lt;= 3&#x27;d0;
+            end else begin
+                // Start capture on non-EP0; PID is confirmed at pkt_end.
+                if (pkt_start &amp;&amp; (endp != 4&#x27;h0)) begin
+                    in_report &lt;= 1&#x27;b1;
+                    byte_idx  &lt;= 4&#x27;d0;
+                end
+
+                if (in_report &amp;&amp; data_valid &amp;&amp; byte_idx &lt; 4&#x27;d8) begin
+                    report[byte_idx[2:0]] &lt;= data;
+                    byte_idx              &lt;= byte_idx + 4&#x27;d1;
+                end
+
+                if (in_report &amp;&amp; pkt_end) begin
+                    in_report &lt;= 1&#x27;b0;
+                    if (is_data &amp;&amp; crc_ok &amp;&amp; byte_idx &gt;= 4&#x27;d8 &amp;&amp; report_key_down) begin
+                        if (cooldown_active)
+                            cooldown_burst_pulse &lt;= 1&#x27;b1;
+
+                        if (since_last_key &lt; MIN_INTERVAL_CYCLES) begin
+                            if (fast_streak &gt;= BURST_NEED)
+                                keystroke_burst_pulse &lt;= 1&#x27;b1;
+                            else
+                                fast_streak &lt;= fast_streak + 3&#x27;d1;
+                        end else begin
+                            fast_streak &lt;= 3&#x27;d1;
+                        end
+                        since_last_key &lt;= 32&#x27;d0;
+
+                        for (int kf = 0; kf &lt; 6; kf++)
+                            prev_keys[kf] &lt;= report[kf + 2];
+                        have_prev &lt;= 1&#x27;b1;
+                    end else if (is_data &amp;&amp; crc_ok &amp;&amp; byte_idx &gt;= 4&#x27;d8) begin
+                        for (int kf = 0; kf &lt; 6; kf++)
+                            prev_keys[kf] &lt;= report[kf + 2];
+                        have_prev &lt;= 1&#x27;b1;
+                    end
+                end
+            end
+        end
+    end
+
+endmodule
+</pre>
+</body>
+</html>

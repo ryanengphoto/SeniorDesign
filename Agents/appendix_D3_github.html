@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.3 — Additional FPGA Sources on GitHub</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 10pt;
+    }
+    th { background: #e7e6e6; font-weight: bold; }
+    col.c-role { width: 28%; }
+    col.c-file { width: 28%; }
+    col.c-path { width: 44%; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  </style>
+</head>
+<body>
+  <h2>D.3.9 Additional FPGA Sources (Repository)</h2>
+  <p class="note">
+    The listings in D.3.1–D.3.8 are the synthesizable core used in the Cmod S7
+    bring-up. Soft USB SIE, clock wizard, self-stim / TX helpers, testbenches,
+    legacy references, constraints, and build scripts are maintained in the
+    project repository:<br />
+    <a href="https://github.com/ryanengphoto/SeniorDesign">https://github.com/ryanengphoto/SeniorDesign</a>
+    (tree: <code>FPGA/</code>). Replace the commit/tag below when freezing the report.
+  </p>
+  <p class="note">
+    Freeze reference: commit/tag <em>&lt;insert SHA or tag&gt;</em>
+  </p>
+  <table>
+    <colgroup>
+      <col class="c-role" />
+      <col class="c-file" />
+      <col class="c-path" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>File / pattern</th>
+        <th>Repository path</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Soft USB RX (SIE)</td>
+        <td><code>usb_sie_rx.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/usb_sie_rx.sv</code></td>
+      </tr>
+      <tr>
+        <td>Line attach / speed</td>
+        <td><code>usb_line_attach.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/usb_line_attach.sv</code></td>
+      </tr>
+      <tr>
+        <td>Packet frontend glue</td>
+        <td><code>usb_packet_frontend.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/usb_packet_frontend.sv</code></td>
+      </tr>
+      <tr>
+        <td>Port generate wrapper</td>
+        <td><code>sniffer_wrapper.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/sniffer_wrapper.sv</code></td>
+      </tr>
+      <tr>
+        <td>12→48 MHz MMCM wrapper</td>
+        <td><code>clk_wiz_12_to_48.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/clk_wiz_12_to_48.sv</code></td>
+      </tr>
+      <tr>
+        <td>On-FPGA self-stim</td>
+        <td><code>usb_demo_selfstim.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/usb_demo_selfstim.sv</code></td>
+      </tr>
+      <tr>
+        <td>USB TX helper (stim)</td>
+        <td><code>usb_fs_tx.v</code></td>
+        <td><code>FPGA/senior_design.srcs/sources_1/new/usb_fs_tx.v</code></td>
+      </tr>
+      <tr>
+        <td>Board pin constraints</td>
+        <td><code>cmod_s7_bringup.xdc</code></td>
+        <td><code>FPGA/senior_design.srcs/constrs_1/new/cmod_s7_bringup.xdc</code></td>
+      </tr>
+      <tr>
+        <td>Simulation / SVA</td>
+        <td><code>tb_*.sv</code>, <code>*_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/</code></td>
+      </tr>
+      <tr>
+        <td>Legacy TinyFPGA refs</td>
+        <td>various</td>
+        <td><code>FPGA/references/</code></td>
+      </tr>
+      <tr>
+        <td>Build / sim scripts</td>
+        <td><code>*.tcl</code>, <code>Makefile</code></td>
+        <td><code>FPGA/scripts/</code>, <code>FPGA/Makefile</code></td>
+      </tr>
+      <tr>
+        <td>Vivado project</td>
+        <td><code>senior_design.xpr</code></td>
+        <td><code>FPGA/</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+</body>
+</html>

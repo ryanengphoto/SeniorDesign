@@ -813,6 +813,11 @@ void FPGA_PollAllPorts(void)
         {
             break;
         }
+        /* FPGA reprogram resets policy to storage-only until rewritten. */
+        if (FPGA_PolicyBits(i) != FPGA_POLICY_HID_CONFIRM)
+        {
+            FPGA_SetPolicy(i, FPGA_POLICY_HID_CONFIRM);
+        }
         FPGA_ReadPort(i, &block);
         if (spi_bus_ok)
         {

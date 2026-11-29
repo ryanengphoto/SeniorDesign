@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../protocol.dart';
 import '../theme.dart';
 import '../usb_names.dart';
+import 'threat_badge.dart';
 
 /// One downstream port: identity, VID/PID/class metrics, Isolate/Restore.
 class PortCard extends StatelessWidget {
@@ -116,7 +117,7 @@ class _Identity extends StatelessWidget {
         port.threatCode != ThreatCode.manualHostKill.value;
     final showReason = isPendingConfirm || hasHardwareThreat;
     final reasonText = isPendingConfirm
-        ? 'Confirm keyboard?'
+        ? 'Confirm HID?'
         : ThreatCode.fromValue(port.threatCode).summary;
 
     Widget badgeWidget = Container(

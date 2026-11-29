@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D2 — FPGA Testbench Paths</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h1 { font-size: 14pt; margin: 0 0 6pt; }
+    h2 { font-size: 12pt; margin: 14pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 0 0 14pt; }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 10pt;
+    }
+    th { background: #e7e6e6; font-weight: bold; }
+    col.c-role { width: 32%; }
+    col.c-file { width: 26%; }
+    col.c-path { width: 42%; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  </style>
+</head>
+<body>
+  <h1>Appendix D2 — FPGA Testbench Paths</h1>
+  <p class="note">
+    Simulation and assertion sources for the Cmod S7 fabric live under
+    <code>FPGA/senior_design.srcs/sim_1/new/</code>.
+    Full sources and how to run them:
+    <a href="https://github.com/ryanengphoto/SeniorDesign">https://github.com/ryanengphoto/SeniorDesign</a>
+    (see also <code>FPGA/testing.md</code>).
+    Regression: <code>make -C FPGA sim-all</code>.
+  </p>
+
+  <h2>D2.1 Behavioral testbenches</h2>
+  <table>
+    <colgroup>
+      <col class="c-role" />
+      <col class="c-file" />
+      <col class="c-path" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>File</th>
+        <th>Repository path</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Smoke: Port0 CRC → kill threat 0x5</td>
+        <td><code>tb_sniffer.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_sniffer.sv</code></td>
+      </tr>
+      <tr>
+        <td>Low-speed RX / mute-before-lock</td>
+        <td><code>tb_sie_ls.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_sie_ls.sv</code></td>
+      </tr>
+      <tr>
+        <td>USB line attach / speed detect</td>
+        <td><code>tb_usb_line_attach.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_usb_line_attach.sv</code></td>
+      </tr>
+      <tr>
+        <td>Descriptor telemetry (unit)</td>
+        <td><code>tb_enumeration_analysis.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_enumeration_analysis.sv</code></td>
+      </tr>
+      <tr>
+        <td>Wire enum → VID/PID/class latch</td>
+        <td><code>tb_enum_e2e.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_enum_e2e.sv</code></td>
+      </tr>
+      <tr>
+        <td>CRC kill all ports; sticky until SPI clear</td>
+        <td><code>tb_kill_e2e.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_kill_e2e.sv</code></td>
+      </tr>
+      <tr>
+        <td>Storage-only HID → kill 0x1</td>
+        <td><code>tb_demo_threat.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_demo_threat.sv</code></td>
+      </tr>
+      <tr>
+        <td>HID-confirm pending / approve</td>
+        <td><code>tb_hid_confirm.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_hid_confirm.sv</code></td>
+      </tr>
+      <tr>
+        <td>HID pending under allow + cooldown</td>
+        <td><code>tb_hid_pending_approve.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_hid_pending_approve.sv</code></td>
+      </tr>
+      <tr>
+        <td>Keystroke burst / cooldown unit</td>
+        <td><code>tb_hid_timing.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_hid_timing.sv</code></td>
+      </tr>
+      <tr>
+        <td>Suspicious enum family (0x4 details)</td>
+        <td><code>tb_suspicious_enum.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_suspicious_enum.sv</code></td>
+      </tr>
+      <tr>
+        <td>Bit-stuff threat path</td>
+        <td><code>tb_bit_stuff.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_bit_stuff.sv</code></td>
+      </tr>
+      <tr>
+        <td>Wire enum + SPI status read / HID kill</td>
+        <td><code>tb_spi_enum_e2e.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_spi_enum_e2e.sv</code></td>
+      </tr>
+      <tr>
+        <td>SPI manual kill → threat 0x7</td>
+        <td><code>tb_spi_manual_kill.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_spi_manual_kill.sv</code></td>
+      </tr>
+      <tr>
+        <td>CRC ↔ manual kill cross cases</td>
+        <td><code>tb_kill_manual_cross.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_kill_manual_cross.sv</code></td>
+      </tr>
+      <tr>
+        <td>Board top self-stim / LED / SPI / btn_clear</td>
+        <td><code>tb_main_selfstim.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_main_selfstim.sv</code></td>
+      </tr>
+      <tr>
+        <td>Isolation directed coverage stimulus</td>
+        <td><code>tb_cov_isolation.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_cov_isolation.sv</code></td>
+      </tr>
+      <tr>
+        <td>Sniffer / enum / HID / CRC coverage stimulus</td>
+        <td><code>tb_cov_sniffer.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/tb_cov_sniffer.sv</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>D2.2 Assertion binders (sim-only)</h2>
+  <p class="note">
+    Instantiated under <code>synthesis translate_off</code> inside the DUT modules.
+    Not sim tops; exercised when the parent TB runs.
+  </p>
+  <table>
+    <colgroup>
+      <col class="c-role" />
+      <col class="c-file" />
+      <col class="c-path" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Attached to</th>
+        <th>File</th>
+        <th>Repository path</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>isolation_controller</code></td>
+        <td><code>isolation_controller_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/isolation_controller_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>sniffer_block</code></td>
+        <td><code>sniffer_block_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/sniffer_block_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>sniffer_wrapper</code></td>
+        <td><code>sniffer_wrapper_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/sniffer_wrapper_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>enumeration_analysis</code></td>
+        <td><code>enumeration_analysis_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/enumeration_analysis_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>usb_packet_frontend</code></td>
+        <td><code>usb_packet_frontend_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/usb_packet_frontend_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>register_file</code></td>
+        <td><code>register_file_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/register_file_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>spi_slave</code></td>
+        <td><code>spi_slave_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/spi_slave_sva.sv</code></td>
+      </tr>
+      <tr>
+        <td><code>main_wrapper</code></td>
+        <td><code>main_wrapper_sva.sv</code></td>
+        <td><code>FPGA/senior_design.srcs/sim_1/new/main_wrapper_sva.sv</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Appendix D.1.2 — hub_service.dart</title>
+  <style>
+    body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      margin: 0.75in;
+      color: #000;
+    }
+    h2 { font-size: 12pt; margin: 12pt 0 6pt; }
+    .note { margin: 0 0 12pt; color: #333; line-height: 1.35; }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #000;
+      padding: 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>D.1.2 hub_service.dart</h2>
+  <p class="note">
+    Path: <code>GUI/app/lib/hub_service.dart</code>.
+    Telemetry orchestration, operator commands, and security event log.
+    <strong>Paste into Word:</strong> open in browser, Select All, Copy, Paste
+    (Keep Source Formatting if prompted).
+  </p>
+  <pre>import &#x27;dart:async&#x27;;
+import &#x27;dart:collection&#x27;;
+
+import &#x27;db/event_log_store.dart&#x27;;
+import &#x27;device_factory.dart&#x27;;
+import &#x27;hub_device.dart&#x27;;
+import &#x27;mock_device.dart&#x27;;
+import &#x27;protocol.dart&#x27;;
+
+/// Orchestrates hub telemetry + command handling.
+/// Security events are persisted via Drift and reloaded
+/// on start.
+class HubService {
+  HubService({
+    HubDevice? device,
+    EventLogStore? eventLog,
+    this.maxEvents = 200,
+  })  : _device = device ?? MockDevice(),
+        _eventLog = eventLog ?? EventLogStore(),
+        _ownsEventLog = eventLog == null;
+
+  factory HubService.fromEnvironment({int maxEvents = 200}) {
+    return HubService(
+      device: createHubDeviceFromEnvironment(),
+      maxEvents: maxEvents,
+    );
+  }
+
+  final int maxEvents;
+  final HubDevice _device;
+  final EventLogStore _eventLog;
+  final bool _ownsEventLog;
+  final ListQueue&lt;SecurityEvent&gt; _events = ListQueue();
+  final Map&lt;int, (PortState, int)&gt; _lastSnapshot = {};
+
+  /// Ignore late PENDING frames right after confirm_hid.
+  final Set&lt;int&gt; _stalePendingAfterConfirm = {};
+
+  /// Ignore late AUTHORIZED frames right after isolate_port.
+  final Set&lt;int&gt; _staleAuthorizedAfterIsolate = {};
+
+  final _telemetryController = StreamController&lt;TelemetryFrame&gt;.broadcast();
+  final _eventsController = StreamController&lt;List&lt;SecurityEvent&gt;&gt;.broadcast();
+
+  Timer? _tick;
+  StreamSubscription&lt;TelemetryFrame&gt;? _frameSub;
+  StreamSubscription&lt;void&gt;? _statusSub;
+  bool _started = false;
+  String _lastMode = &#x27;&#x27;;
+
+  String get mode =&gt; _device.mode;
+
+  /// Serial port path when connected via UART; null for mock.
+  String? get detail =&gt; _device.detail;
+
+  /// Last serial transport error (null for mock / healthy link).
+  String? get errorMessage =&gt; _device.errorMessage;
+
+  bool get supportsReconnect =&gt; _device.supportsReconnect;
+
+  bool get supportsPortSelect =&gt; _device.supportsPortSelect;
+
+  bool get supportsBaudSelect =&gt; _device.supportsBaudSelect;
+
+  int get baudRate =&gt; _device.baudRate;
+
+  Stream&lt;TelemetryFrame&gt; get telemetryStream =&gt; _telemetryController.stream;
+  Stream&lt;List&lt;SecurityEvent&gt;&gt; get eventsStream =&gt; _eventsController.stream;
+
+  List&lt;SecurityEvent&gt; get events =&gt; _events.toList(growable: false);
+
+  TelemetryFrame? latestTelemetry;
+
+  Future&lt;void&gt; start() async {
+    if (_started) {
+      return;
+    }
+    _started = true;
+
+    await _eventLog.open();
+    final prior = await _eventLog.loadRecent(maxEvents);
+    _events.clear();
+    // Drop legacy host-link rows; keep security events only.
+    for (final event in prior) {
+      if (event.isSystem) {
+        if (event.id != null) {
+          unawaited(_eventLog.deleteById(event.id!));
+        }
+        continue;
+      }
+      _events.addLast(event);
+    }
+    _emitEvents();
+
+    // Subscribe before start so UART frames are not dropped.
+    _lastMode = _device.mode;
+    _statusSub = _device.statusChanges.listen((_) =&gt; _onDeviceStatus());
+    if (!_device.isPolled) {
+      _frameSub = _device.frames.listen(_onSerialFrame);
+    }
+
+    _device.start();
+    _onDeviceStatus();
+
+    if (_device.isPolled) {
+      _recordInitialFrom(_device.getTelemetry());
+      _publishFrame(_device.getTelemetry());
+      _tick = Timer.periodic(
+        const Duration(milliseconds: 100),
+        (_) =&gt; _publishFrame(_device.getTelemetry()),
+      );
+    } else {
+      final existing = _device.getTelemetry();
+      if (existing != null) {
+        _recordInitialFrom(existing);
+        _publishFrame(existing);
+      } else {
+        _emitStatusOnly();
+      }
+    }
+  }
+
+  void dispose() {
+    _tick?.cancel();
+    _tick = null;
+    unawaited(_frameSub?.cancel() ?? Future&lt;void&gt;.value());
+    _frameSub = null;
+    unawaited(_statusSub?.cancel() ?? Future&lt;void&gt;.value());
+    _statusSub = null;
+    _device.dispose();
+    if (_ownsEventLog) {
+      unawaited(_eventLog.close());
+    }
+    if (!_telemetryController.isClosed) {
+      unawaited(_telemetryController.close());
+    }
+    if (!_eventsController.isClosed) {
+      unawaited(_eventsController.close());
+    }
+  }
+
+  void _emitStatusOnly() {
+    _emitEvents();
+  }
+
+  void _emitEvents() {
+    if (!_eventsController.isClosed) {
+      _eventsController.add(events);
+    }
+  }
+
+  /// Reopen the serial link (no-op for mock).
+  void reconnect() {
+    if (!_device.supportsReconnect) {
+      return;
+    }
+    try {
+      _device.reconnect();
+    } on Object {
+      // Link errors surface on the connection banner.
+    }
+    _onDeviceStatus();
+  }
+
+  /// Available COM / tty paths for the port picker.
+  List&lt;String&gt; listSerialPorts() =&gt; _device.listSerialPorts();
+
+  /// Switch UART device without restarting the app.
+  void setSerialPort(String portPath) {
+    if (!_device.supportsPortSelect) {
+      return;
+    }
+    try {
+      _device.setSerialPort(portPath);
+      latestTelemetry = null;
+    } on Object {
+      // Link errors surface on the connection banner.
+    }
+    _onDeviceStatus();
+  }
+
+  /// Change UART baud without restarting the app.
+  void setBaudRate(int baud) {
+    if (!_device.supportsBaudSelect) {
+      return;
+    }
+    if (baud == _device.baudRate) {
+      return;
+    }
+    try {
+      _device.setBaudRate(baud);
+      latestTelemetry = null;
+    } on Object {
+      // Link errors surface on the connection banner.
+    }
+    _onDeviceStatus();
+  }
+
+  void _onDeviceStatus() {
+    final next = _device.mode;
+    if (next != _lastMode) {
+      _lastMode = next;
+    }
+    // Link lost: clear frozen port cards from the last good telemetry.
+    final lower = next.toLowerCase();
+    if (lower.contains(&#x27;error&#x27;) || lower.contains(&#x27;reconnect&#x27;)) {
+      if (latestTelemetry != null) {
+        latestTelemetry = null;
+        _lastSnapshot.clear();
+        if (!_telemetryController.isClosed) {
+          _telemetryController.add(
+            TelemetryFrame(
+              timestampMs: DateTime.now().millisecondsSinceEpoch,
+              ports: const [],
+            ),
+          );
+        }
+      }
+    }
+    _emitStatusOnly();
+  }
+
+  SecurityEvent? handleCommand(CommandType cmd, int port) {
+    (PortState, int, String)? result;
+    try {
+      result = switch (cmd) {
+        CommandType.isolatePort =&gt; _device.isolatePort(port),
+        CommandType.restorePort =&gt; _device.restorePort(port),
+        CommandType.clearFault =&gt; _device.clearFault(port),
+        CommandType.confirmHid =&gt; _device.confirmHid(port),
+      };
+    } on Object catch (e) {
+      result = (
+        PortState.disconnected,
+        ThreatCode.manualHostKill.value,
+        &#x27;Command failed (link error): $e&#x27;,
+      );
+    }
+
+    if (result == null) {
+      return null;
+    }
+
+    final (state, threatCode, message) = result;
+    final event = SecurityEvent(
+      at: DateTime.now(),
+      port: port,
+      threatCode: threatCode,
+      threatName: ThreatCode.nameFor(threatCode),
+      state: state,
+      message: message,
+    );
+    unawaited(_appendEvent(event));
+
+    // Log the command now; next telemetry frame records the state change.
+    switch (cmd) {
+      case CommandType.confirmHid:
+        _stalePendingAfterConfirm.add(port);
+      case CommandType.isolatePort:
+        _staleAuthorizedAfterIsolate.add(port);
+        _stalePendingAfterConfirm.remove(port);
+      case CommandType.restorePort:
+        _staleAuthorizedAfterIsolate.remove(port);
+        _stalePendingAfterConfirm.remove(port);
+      case CommandType.clearFault:
+        _lastSnapshot[port] = (state, threatCode);
+    }
+
+    if (_device.isPolled) {
+      _publishFrame(_device.getTelemetry());
+    } else {
+      _emitEvents();
+    }
+    return event;
+  }
+
+  void _onSerialFrame(TelemetryFrame frame) {
+    try {
+      if (_lastSnapshot.isEmpty) {
+        _recordInitialFrom(frame);
+      }
+      if (_lastMode != _device.mode) {
+        _onDeviceStatus();
+      }
+      _publishFrame(frame);
+    } on Object {
+      // Bad frames must not tear down the UI.
+    }
+  }
+
+  void _publishFrame(TelemetryFrame? telemetry) {
+    if (telemetry == null) {
+      return;
+    }
+    try {
+      _detectChanges(telemetry);
+      latestTelemetry = telemetry;
+      if (!_telemetryController.isClosed) {
+        _telemetryController.add(telemetry);
+      }
+      _emitEvents();
+    } on Object {
+      // Keep last good telemetry; skip this frame&#x27;s side effects.
+    }
+  }
+
+  void _recordInitialFrom(TelemetryFrame? telemetry) {
+    if (telemetry == null) {
+      return;
+    }
+    for (final port in telemetry.ports) {
+      _lastSnapshot[port.port] = (port.state, port.threatCode);
+    }
+  }
+
+  void _detectChanges(TelemetryFrame telemetry) {
+    for (final port in telemetry.ports) {
+      final previous = _lastSnapshot[port.port];
+      final current = (port.state, port.threatCode);
+      if (previous == current) {
+        continue;
+      }
+
+      if (previous == null) {
+        _lastSnapshot[port.port] = current;
+        continue;
+      }
+
+      final (prevState, _) = previous;
+
+      // Stale in-flight frames after operator commands — keep snapshot, no log.
+      if (port.state == PortState.pendingHidConfirm &amp;&amp;
+          prevState == PortState.authorized &amp;&amp;
+          _stalePendingAfterConfirm.contains(port.port)) {
+        continue;
+      }
+      if (port.state == PortState.authorized &amp;&amp;
+          prevState == PortState.manualBlocked &amp;&amp;
+          _staleAuthorizedAfterIsolate.contains(port.port)) {
+        continue;
+      }
+
+      _lastSnapshot[port.port] = current;
+      if (port.threatCode == 0 &amp;&amp; port.state == prevState) {
+        continue;
+      }
+
+      if (port.state == PortState.authorized) {
+        _stalePendingAfterConfirm.remove(port.port);
+      }
+      if (port.state == PortState.disconnected) {
+        _stalePendingAfterConfirm.remove(port.port);
+        _staleAuthorizedAfterIsolate.remove(port.port);
+        // Unplug: log disconnect only (sticky FPGA threat already logged).
+        if (prevState != PortState.disconnected) {
+          unawaited(
+            _appendEvent(
+              SecurityEvent(
+                at: DateTime.now(),
+                port: port.port,
+                threatCode: ThreatCode.noFault.value,
+                threatName: ThreatCode.nameFor(ThreatCode.noFault.value),
+                state: PortState.disconnected,
+                message: &#x27;Device disconnected&#x27;,
+              ),
+            ),
+          );
+        }
+        continue;
+      }
+
+      final threat = ThreatCode.fromValue(port.threatCode);
+      final String message;
+      if (threat == ThreatCode.keystrokeBurst &amp;&amp;
+          port.state == PortState.quarantined) {
+        message = &#x27;${threat.summary} — quarantined&#x27;;
+      } else if (threat == ThreatCode.unauthorizedHid) {
+        message =
+            &#x27;Unauthorized ${UsbClass.display(port.intClass)} on storage-only port&#x27;;
+      } else if (port.state == PortState.pendingHidConfirm) {
+        message = &#x27;HID device waiting for operator confirm&#x27;;
+      } else if (port.state == PortState.authorized &amp;&amp;
+          prevState == PortState.disconnected) {
+        message = &#x27;Device attached&#x27;;
+      } else if (port.threatCode &gt; 0 &amp;&amp;
+          threat != ThreatCode.manualHostKill) {
+        message = threat.summary;
+      } else {
+        message = &#x27;Changed to ${port.state.wireName}&#x27;;
+      }
+
+      unawaited(
+        _appendEvent(
+          SecurityEvent(
+            at: DateTime.now(),
+            port: port.port,
+            threatCode: port.threatCode,
+            threatName: ThreatCode.nameFor(port.threatCode),
+            state: port.state,
+            message: message,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future&lt;void&gt; clearAllEvents() async {
+    _events.clear();
+    _emitEvents();
+    try {
+      await _eventLog.clearAll();
+    } on Object {
+      // UI already cleared; ignore disk failures.
+    }
+  }
+
+  Future&lt;void&gt; deleteEvent(int id) async {
+    _events.removeWhere((e) =&gt; e.id == id);
+    _emitEvents();
+    try {
+      await _eventLog.deleteById(id);
+    } on Object {
+      // UI already updated; ignore disk failures.
+    }
+  }
+
+  Future&lt;void&gt; _appendEvent(SecurityEvent event) async {
+    // Link-status rows stay on the banner, not the security log.
+    if (event.isSystem) {
+      return;
+    }
+    _events.addLast(event);
+    while (_events.length &gt; maxEvents) {
+      _events.removeFirst();
+    }
+    _emitEvents();
+    try {
+      final id = await _eventLog.append(event);
+      final updated = &lt;SecurityEvent&gt;[];
+      var replaced = false;
+      for (final e in _events) {
+        if (!replaced &amp;&amp;
+            e.id == null &amp;&amp;
+            e.at == event.at &amp;&amp;
+            e.port == event.port &amp;&amp;
+            e.message == event.message) {
+          updated.add(event.copyWith(id: id));
+          replaced = true;
+        } else {
+          updated.add(e);
+        }
+      }
+      _events
+        ..clear()
+        ..addAll(updated);
+      _emitEvents();
+      await _eventLog.trimTo(maxEvents);
+    } on Object {
+      // Keep UI ring even if disk write fails.
+    }
+  }
+}
+</pre>
+</body>
+</html>

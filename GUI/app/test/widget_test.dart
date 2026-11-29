@@ -41,15 +41,15 @@ void main() {
     expect(find.textContaining('MOCK'), findsOneWidget);
 
     // Port cards should only have Isolate and Restore buttons —
-    // Confirm keyboard button must NOT be taking up space in the port card.
-    expect(find.widgetWithText(OutlinedButton, 'Confirm keyboard'), findsNothing);
+    // Confirm HID button must NOT be taking up space in the port card.
+    expect(find.widgetWithText(OutlinedButton, 'Confirm HID'), findsNothing);
 
     // Cancel the 10 Hz telemetry timer before the test binding checks invariants.
     hub.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('port card does not have Confirm keyboard action button when pending confirm',
+  testWidgets('port card does not have Confirm HID action button when pending confirm',
       (tester) async {
     const pendingPort = PortStatus(
       port: 1,
@@ -78,8 +78,8 @@ void main() {
       ),
     );
 
-    // Verify there is NO action button for Confirm keyboard in the actions row
-    expect(find.widgetWithText(OutlinedButton, 'Confirm keyboard'), findsNothing);
+    // Verify there is NO action button for Confirm HID in the actions row
+    expect(find.widgetWithText(OutlinedButton, 'Confirm HID'), findsNothing);
 
     // Verify standard action buttons: Isolate and Restore are present, Clear fault is consolidated
     expect(find.widgetWithText(OutlinedButton, 'Isolate'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Clear fault'), findsNothing);
 
     // Verify the identity section displays the pending confirm reason with interactive prompt
-    expect(find.text('Confirm keyboard?'), findsOneWidget);
+    expect(find.text('Confirm HID?'), findsOneWidget);
 
     // Verify resolved device name is displayed under port header
     expect(find.text('Logitech K120 Keyboard'), findsOneWidget);
@@ -109,8 +109,8 @@ void main() {
     expect(find.text('0x03'), findsOneWidget);
     expect(find.text('HID (Keyboard / Mouse)'), findsOneWidget);
 
-    // Tapping the reason prompt requests keyboard confirmation
-    await tester.tap(find.text('Confirm keyboard?'));
+    // Tapping the reason prompt requests HID confirmation
+    await tester.tap(find.text('Confirm HID?'));
     await tester.pump();
     expect(requestedConfirm, isTrue);
   });
@@ -162,17 +162,17 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify popup content
-    expect(find.text('Keyboard Detected'), findsOneWidget);
+    expect(find.text('HID Detected'), findsOneWidget);
     expect(find.textContaining('PENDING AUTHORIZATION'), findsOneWidget);
     expect(find.textContaining('0x046D'), findsOneWidget);
     expect(find.textContaining('0xC31C'), findsOneWidget);
     expect(find.textContaining('0x03 HID'), findsOneWidget);
     expect(find.text('Dismiss'), findsNothing);
     expect(find.text('Isolate port'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Confirm keyboard'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Confirm HID'), findsOneWidget);
 
-    // Tap confirm keyboard button in the popup
-    await tester.tap(find.widgetWithText(FilledButton, 'Confirm keyboard'));
+    // Tap confirm HID button in the popup
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm HID'));
     await tester.pumpAndSettle();
 
     expect(confirmed, isTrue);

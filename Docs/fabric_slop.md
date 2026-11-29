@@ -110,8 +110,8 @@ The design uses three internal clock domains derived from a single `MMCME2_BASE`
 * Suspicious-enum kills (threat `0x4`, detail in `Pn_THREAT_DETAIL`):
   * `wTotalLength > 512` or host wLength > 512 → detail `0x1`
   * Composite HID + MSC → detail `0x2`
-  * More than one HID interface → detail `0x3`
   * Rapid bus-reset / re-enumeration storm (≥3 resets in 100 ms) → detail `0x4`
+  * More than one HID interface → detail `0x3` only (telemetry); **not** a kill — normal keyboards often expose boot + consumer HID
 * Storage-only policy: **any** HID interface after config walk → `UNAUTHORIZED_HID` (`0x1`), even if HID is not the first interface (e.g. vendor-then-HID). HID+MSC still takes suspicious `0x4` (composite) with higher mux priority.
 * HID-allowed policy: any HID → sticky HID hold (`0x3`) until operator Approve.
 * Bus reset clears enum latches / `attached` (and therefore sticky `approved`) so a new device starts clean.
@@ -170,7 +170,7 @@ The FPGA implements a 16-bit **SPI slave** (MCU master) operating up to 25 MHz (
 | — | *(HID pending)* | HID-after-confirm policy (`[2:0]=1`): hold from **attach** until interface class is known and is not HID, or until HID is `APPROVE_HID`'d. | Hold kill + `Pn_STATUS[4]`; **not** a threat code. Release via `APPROVE_HID` (`[5]`), disconnect, non-HID class complete, or **manual kill** (isolate ends the approve session; restore re-arms pending if HID still attached). `clear_fault` does not approve. |
 | `0x2` | `KEYSTROKE_BURST` | Key-down interval $\Delta t < 20\text{ ms}$ for $>3$ reports after the timing filter is armed (approve, or HID-allow). | Open MUX (≤100 ns target), update status. |
 | `0x3` | `COOLDOWN_BURST` | Key-down during the 2.0s post-enumeration cooldown (filter armed). Pre-approve hold is the pending row, not `0x3`. | Isolate, update status. |
-| `0x4` | `DESCRIPTOR_OVERFLOW` | Suspicious enum family (overflow / composite HID+MSC / multi-HID / re-enum storm). See `Pn_THREAT_DETAIL`. | Isolate port, update status. |
+| `0x4` | `DESCRIPTOR_OVERFLOW` | Suspicious enum family (overflow / composite HID+MSC / re-enum storm). See `Pn_THREAT_DETAIL`. Multi-HID alone is detail-only, not a kill. | Isolate port, update status. |
 | `0x5` | `CRC_TOKEN_FAULT` | Token CRC-5 or data CRC-16 failure (muted until speed lock). | Isolate on the fault (latch). |
 | `0x6` | `BIT_STUFF_ERROR` | Seven consecutive ones with no transition. | Code reserved. `usb_sie_rx` does not export a stuff-error strobe yet, so the sniffer does not latch `0x6`. |
 | `0x7` | `MANUAL_HOST_KILL` | User command via GUI. | Open MUX, cut eFuse. |

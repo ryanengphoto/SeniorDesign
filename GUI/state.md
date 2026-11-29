@@ -115,7 +115,7 @@ These parts are functional prototype code, not placeholders.
 | Event log DB | `lib/db/event_log_*.dart` | Drift SQLite — last 200, wall-clock timestamps; clear all / delete one |
 | Console shell | `lib/console_shell.dart` | Logo + “Peripheral Interface Security System”; Dashboard / Database nav |
 | Dashboard | `lib/dashboard_page.dart`, `lib/widgets/*` | Vertical port rows + sidebar event log |
-| Keyboard confirm dialog | `lib/widgets/keyboard_confirm_dialog.dart` | Popup on keyboard detection / pending confirm; replaces per-card button |
+| HID confirm dialog | `lib/widgets/keyboard_confirm_dialog.dart` | Popup on HID pending confirm (keyboard/mouse/receiver); replaces per-card button |
 | Database viewer | `lib/database_page.dart` | Full event table; sort + port filter; 50-row pages / Show more; Menu → Load / Export / Clear (load is view-only CSV) |
 
 ### Protocol (host ↔ device contract)
@@ -138,7 +138,7 @@ SoT: `GUI/app/lib/protocol.dart` (see also `Docs/firmwmare_slop.md` §4).
 | `MockDevice` | Entire hub — in-process Dart only |
 | `mcu_sim.py` | Entire MCU — scripted UART peer; **SERIAL badge does not mean PCB** |
 | Port 0 at startup | Hard-coded SanDisk-like flash (`0x0781:0x5583`) |
-| Port 1 demo script | Timed HID → `PENDING_HID_CONFIRM`; Confirm keyboard → authorized |
+| Port 1 demo script | Timed HID → `PENDING_HID_CONFIRM`; Confirm HID → authorized |
 | Current readings | Random ±3 mA jitter on powered ports |
 | Isolate / Restore / Clear / Confirm HID (mock/sim) | Local state only — no GPIO / eFuse / MUX / FPGA unless live SPI peer. Isolate only on AUTHORIZED. Clear ≠ HID approve. |
 
