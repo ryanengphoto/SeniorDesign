@@ -1,0 +1,133 @@
+Word Cite speed pack — Find/Replace (Ctrl+H)
+============================================
+Goal: blast CITE markers → [n] matching Appendix A.
+
+HOW (fastest)
+1. Open the .docx (not PDF).
+2. Ctrl+H. Match case OFF. Whole words OFF.
+3. Work TOP → BOTTOM in this file (high frequency / short finds first).
+4. For each row: Find = left column, Replace = right column, Replace All.
+5. Skip rows whose Find text is already gone.
+6. When done: Ctrl+F for "CITE" and "cite " — clear leftovers.
+7. Do NOT Replace All on bare "CITE" or "cite" until the end (too greedy).
+
+NOTE: Your Word text may be "CITE Foo" without a trailing ")".
+If Replace All hits 0, try the Find string without a trailing paren/period.
+PDF extraction sometimes glued ")" onto the marker — Word usually has "CITE Foo)."
+with the ) belonging to the sentence, so find "CITE Foo" only.
+
+------------------------------------------------
+A) HIGH FREQUENCY — do these first (Replace All)
+------------------------------------------------
+Find	Replace
+CITE Bourns USB Kill	[7]
+CITE Bourns USB Killer	[7]
+cite Infineon guide	[30]
+CITE Bourns MF-NSMF	[49]
+CITE FSUSB42	[51]
+CITE Bourns TBU-CA	[36]
+CITE Bourns TBU -CA	[36]
+CITE AN0046	[30]
+CITE ESD122	[46]
+CITE TPD2E2U06	[47]
+CITE TS3USB221	[52]
+CITE Bourns 2051	[48]
+CITE Bourns	[7]
+CITE ISL54220	[53]
+CITE Renesas ISL54220	[53]
+CITE TUSB2046I	[9]
+CITE TUSB2046	[9]
+CITE USB 2.0 Spec	[32]
+CITE USB 2.0 SPEC	[32]
+CITE STM32F411	[87]
+CITE TPS54531	[83]
+CITE Senior Design Tips	DELETE_OR_REWRITE
+CITE IPC -2221	[76]
+CITE IPC-2221	[76]
+
+(For Senior Design Tips: either delete the cite clause, or replace with a real handout cite if you add one to Appendix A. Do not leave "CITE".)
+
+------------------------------------------------
+B) ONE-OFF URL / TITLE MARKERS (Find exact, Replace)
+------------------------------------------------
+Find	Replace
+CITE https://www.ece.ucf.edu/seniordesign/projects.php	[13]
+CITE https://www.ibm.com/think/topics/field-programmable-gate-arrays	[14]
+CITE https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/microblaze.html	[15]
+CITE https://www.st.com/en/microcontrollers-	[16]
+CITE https://www.geeksforgeeks.org/system-design/why-are-	[17]
+CITE same	[17]
+CITE https://learn.sparkfun.com/tutorials/serial-peripheral-interface-spi/all	[19]
+CITE https://www.analog.com/en/resources/analog-	[20]
+CITE https://support.arm.com/documentation/102202/0300/AXI-protocol-overview	[21]
+CITE https://share.gemini.google.com/sMQYyO03jnVX for this	[74]
+CITE https://share.gemini.google/sMQYyO03jnVX for this	[74]
+CITE https://v2.tauri.app/start/	[23]
+CITE https://flutter.dev/	[24]
+CITE https://www.dolthub.com/blog/2025-11-13-electron-vs-tauri/	[25]
+CITE https://www.electronjs.org/	[26]
+CITE https://www.st.com/content/st_com/en/campaigns/stm32-vs-code-extension-z11.html	[27]
+CITE https://platformio.org/	[28]
+CITE https://docs.platformio.org/en/latest/platforms/ststm32.html	[29]
+CITE https://digilent.com/reference/programmable-logic/basys-3/start	[37]
+CITE https://digilent.com/shop/arty-s7-spartan-7-fpga-development-board/	[38]
+CITE https://digilent.com/reference/programmable-logic/cmod-s7/start	[39]
+CITE https://digilent.com/reference/programmable-logic/cmod-a7/start	[40]
+CITE https://1bitsquared.com/products/icebreaker	[41]
+CITE https://ww1.microchip.com/downloads/en/DeviceDoc/20005565C.pdf	[85]
+CITE https://www.silabs.com/documents/public/data-	[86]
+CITE https://shop.hak5.org/collections/usb-rubber-	[60]
+CITE https://www.sciencedirect.com/science/article/abs/pii/S0167404817301578	[61]
+CITE https://docs.amd.com/v/u/en-US/ug472_7Series_Clocking	[62]
+CITE https://www.st.com/resource/en/reference_manual/rm0383-stm32f411xce-	[63]
+CITE https://github.com/tinyfpga/TinyFPGA-Bootloader	[77]
+CITE https://usb.org/sites/default/files/vendor_ids051920_0.pdf	[78]
+cite digilent datasheet	[39]
+
+------------------------------------------------
+C) SHORT PART NAMES
+------------------------------------------------
+Find	Replace
+CITE ADuM4160	[34]
+CITE ADI CN0419	[35]
+CITE Bourns CDSOD323-TxxLC	[45]
+CITE CY7C65632	[43]
+CITE MICROCHIP	[44]
+CITE Digi-Key 87583-3010RPALF	[54]
+CITE Digi-Key 87520-0010BLF	[54]
+CITE Same Sky UJ2-AH-4-TH	[55]
+CITE Kingbright WP154A4AVS/RGB-CA	[56]
+CITE SunLED XZMECBDDG45S	[57]
+CITE Würth 150141M173100	[58]
+CITE Omron G6K	[50]
+CITE TS1117B	[82]
+CITE F411RET6	[16]
+CITE F401CCU6	[79]
+CITE F103C8T6	[80]
+CITE RP2040	[75]
+CITE WROOM-32E	[81]
+CITE PCBWay odd -layer PCBs	[33]
+CITE PCBWay odd-layer PCBs	[33]
+
+------------------------------------------------
+D) DANGEROUS LAST — only after A–C are clean
+------------------------------------------------
+Ctrl+F "CITE" then fix remaining by hand.
+Bare markers:
+  CITE   → pick context from cite_fixlist.md or delete
+  cite   → same
+
+------------------------------------------------
+E) OPTIONAL Word wildcard (advanced)
+------------------------------------------------
+If many "CITE https://...." remain, you can do them one URL at a time
+with Find = CITE https://... truncated uniquely (Word Find does not need the full URL).
+
+Example: Find `CITE https://flutter.dev` → Replace `[24]`
+
+------------------------------------------------
+F) Still check Appendix A
+------------------------------------------------
+- [16] must be STM32F411 (not Cmod) if body uses [16] for ST
+- New rows from Agents/appendix_new_refs_tabs.txt must already be pasted
+- After replaces, skim that [n] matches the appendix entry topic

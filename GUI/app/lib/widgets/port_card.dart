@@ -23,6 +23,7 @@ class PortCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Isolate is operator-only; system quarantine already cut the port.
     final canIsolate = port.state == PortState.authorized;
+    // Threat sticky after unplug: operator Restore is the ack / clear path.
     final canRestore = port.state == PortState.manualBlocked ||
         port.state == PortState.quarantined ||
         port.threatCode > 0;
@@ -113,6 +114,7 @@ class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPendingConfirm = port.state == PortState.pendingHidConfirm;
+    // Sticky FPGA threat stays visible after unplug until operator Restore.
     final hasHardwareThreat = port.threatCode > 0 &&
         port.threatCode != ThreatCode.manualHostKill.value;
     final showReason = isPendingConfirm || hasHardwareThreat;

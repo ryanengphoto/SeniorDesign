@@ -1,0 +1,1 @@
+[16]	STMicroelectronics, "STM32F411CE." Accessed: Nov. 30, 2026. [Online]. Available: https://www.st.com/en/microcontrollers-microprocessors/stm32f411ce.html

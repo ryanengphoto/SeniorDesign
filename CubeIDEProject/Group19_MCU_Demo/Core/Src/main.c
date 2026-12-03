@@ -748,7 +748,10 @@ uint16_t FPGA_GetPID(const FpgaPortBlock *data)
     return (uint16_t)(((uint16_t)data->pidHigh << 8) | data->pidLow);
 }
 
-/* Pulse kill if HID is live without MCU confirm, re-arming pending hold. */
+/* If HID is live without MCU confirm, end the approve session and re-arm
+ * pending hold. manual_kill clears FPGA hid_approved; clear_fault is required
+ * afterward or isolation sticks at MANUAL_HOST_KILL (0x7) — which is what
+ * Restore-after-keystroke-burst looked like with the Ducky still plugged in. */
 void FPGA_RearmHidIfNeeded(uint8_t port, const FpgaPortBlock *data)
 {
     uint8_t attached;
@@ -776,6 +779,7 @@ void FPGA_RearmHidIfNeeded(uint8_t port, const FpgaPortBlock *data)
     {
         FPGA_SetManualKill(port, 1);
         FPGA_SetManualKill(port, 0);
+        FPGA_ClearFault(port);
     }
 }
 
@@ -788,6 +792,7 @@ void FPGA_ApplyPortToState(uint8_t port, const FpgaPortBlock *data)
     }
 
     ports[port].portStatus = data->status;
+    /* Keep sticky FPGA threat after unplug until operator Restore / clear_fault. */
     ports[port].threatID = (uint8_t)(data->status & FPGA_STATUS_THREAT_MASK);
     ports[port].deviceClass = data->deviceClass;
     ports[port].interfaceClass = data->interfaceClass;
@@ -918,10 +923,18 @@ const char *GetPortStateString(uint8_t port)
     uint8_t killed = (uint8_t)((status >> FPGA_STATUS_KILL_BIT) & 0x01u);
     uint8_t hid_pending =
         (uint8_t)((status >> FPGA_STATUS_HID_PENDING_BIT) & 0x01u);
+    uint8_t threat = ports[port].threatID;
 
     if (!attached)
     {
         return "DISCONNECTED";
+    }
+    /* Latched fabric threats (overflow/burst/etc.) beat HID-confirm. During
+     * enum the FPGA can assert pending + threat 0x4 together; old order made
+     * the GUI flash Confirm between overflow quarantine updates. */
+    if (killed && (threat != 0u) && (threat != THREAT_MANUAL_HOST_KILL))
+    {
+        return "QUARANTINED";
     }
     if (hid_pending)
     {
@@ -929,15 +942,14 @@ const char *GetPortStateString(uint8_t port)
     }
     if (killed)
     {
-        if (ports[port].threatID == THREAT_MANUAL_HOST_KILL)
+        if (threat == THREAT_MANUAL_HOST_KILL)
         {
             return "MANUAL_BLOCKED";
         }
         return "QUARANTINED";
     }
-    if (!hid_mcu_approved[port] &&
-        (ports[port].interfaceClass == 0x03u ||
-         (ports[port].vendorID == 0u && ports[port].productID == 0u)))
+    /* Do not treat VID/PID still 0x0000 as pending — that is early enum, not HID. */
+    if (!hid_mcu_approved[port] && (ports[port].interfaceClass == 0x03u))
     {
         return "PENDING_HID_CONFIRM";
     }
@@ -1076,13 +1088,26 @@ void ProcessJsonCommand(const char *json)
     }
     else if (strcmp(cmd_buf, "restore_port") == 0)
     {
+        FpgaPortBlock block;
         hid_mcu_approved[port_id] = 0;
+        /* Operator ack: clear sticky kill/threat (incl. after unplug). */
         FPGA_RestorePort((uint8_t)port_id);
+        FPGA_ReadPort((uint8_t)port_id, &block);
+        if (spi_bus_ok)
+        {
+            FPGA_ApplyPortToState((uint8_t)port_id, &block);
+        }
         StatusLed_Pulse(120);
     }
     else if (strcmp(cmd_buf, "clear_fault") == 0)
     {
+        FpgaPortBlock block;
         FPGA_ClearFault((uint8_t)port_id);
+        FPGA_ReadPort((uint8_t)port_id, &block);
+        if (spi_bus_ok)
+        {
+            FPGA_ApplyPortToState((uint8_t)port_id, &block);
+        }
         StatusLed_Pulse(120);
     }
     else if (strcmp(cmd_buf, "confirm_hid") == 0)

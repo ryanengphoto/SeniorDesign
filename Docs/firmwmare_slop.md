@@ -71,7 +71,8 @@ Baseline is one non-blocking super-loop. Logical modules (files) below may be se
 ### 3.3. Port state (`policy_engine.c`)
 * Per-port states on the **host UART JSON** (GUI contract): `DISCONNECTED`, `AUTHORIZED`, `QUARANTINED`, `MANUAL_BLOCKED`, `PENDING_HID_CONFIRM`.
   FPGA `Pn_STATUS` still has Attached/Configured/HID-pending for SPI-side logic; Attached/Configured are **not** sent as separate UART fields.
-* Map FPGA threat codes 0–7 ([`Docs/fabric_slop.md`](fabric_slop.md) §6) into those host states. HID-after-confirm pending (`Pn_STATUS[4]`) → `PENDING_HID_CONFIRM` (threat often `0`); host `confirm_hid` → SPI `APPROVE_HID`.
+* Map FPGA threat codes 0–7 ([`Docs/fabric_slop.md`](fabric_slop.md) §6) into those host states. HID-after-confirm pending (`Pn_STATUS[4]`) → `PENDING_HID_CONFIRM` (threat often `0`); host `confirm_hid` → SPI `APPROVE_HID`. If a non-manual threat is latched (`1`–`6`) and kill is asserted, report `QUARANTINED` even when the HID-pending bit is also set (enum can assert both; confirm must not flash over overflow/burst).
+* Sticky kill/threat after unplug is intentional: keep reporting the FPGA nibble on `DISCONNECTED` until the operator sends `restore_port` / `clear_fault` (ack that something unexpected happened). Do **not** auto-clear on SE0.
 * Whitelist / challenge / staging power are **advanced**; stub clearly if unimplemented.
 
 ### 3.4. Host link (`telemetry_proto.c`)

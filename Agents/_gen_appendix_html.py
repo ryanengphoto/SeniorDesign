@@ -8,7 +8,7 @@ for line in md.splitlines():
     if "Tool / Model" in line or line.startswith("| ---"):
         continue
     parts = [p.strip() for p in line.strip("|").split("|")]
-    if len(parts) != 5:
+    if len(parts) != 6:
         continue
     rows.append(parts)
 
@@ -18,10 +18,11 @@ def esc(s: str) -> str:
 
 
 body = []
-for d, tool, area, prompt, usage in rows:
+for d, user, tool, area, prompt, usage in rows:
     body.append(
         "      <tr>\n"
         f"        <td>{esc(d)}</td>\n"
+        f"        <td>{esc(user)}</td>\n"
         f"        <td>{esc(tool)}</td>\n"
         f"        <td>{esc(area)}</td>\n"
         f"        <td>{esc(prompt)}</td>\n"
@@ -42,23 +43,25 @@ html = f"""<!DOCTYPE html>
     table {{ border-collapse: collapse; width: 100%; table-layout: fixed; }}
     th, td {{ border: 1px solid #000; padding: 2px 4px; vertical-align: top; text-align: left; font-size: 8.5pt; }}
     th {{ background: #e7e6e6; font-weight: bold; }}
-    col.c-date {{ width: 11%; }}
-    col.c-tool {{ width: 14%; }}
-    col.c-area {{ width: 11%; }}
-    col.c-prompt {{ width: 32%; }}
-    col.c-usage {{ width: 32%; }}
+    col.c-date {{ width: 10%; }}
+    col.c-user {{ width: 6%; }}
+    col.c-tool {{ width: 13%; }}
+    col.c-area {{ width: 10%; }}
+    col.c-prompt {{ width: 30.5%; }}
+    col.c-usage {{ width: 30.5%; }}
   </style>
 </head>
 <body>
   <h1>Appendix G: AI Usage Log</h1>
   <p class="note">
-    Group 19. Tool/Model names required. No Person column.
-    Cursor agent rows: Cursor Auto (Composer). Gemini rows use the recorded Flash versions.
+    Group 19. Tool/Model names required. User column identifies who ran the session (Ryan / Kyle / etc.).
+    Cursor agent rows: Cursor Auto (Composer). Gemini rows use the recorded Flash versions. Claude rows: Claude Opus 5.5.
     Word: landscape, then Copy table (or File &gt; Open this HTML).
   </p>
   <table>
     <colgroup>
       <col class="c-date" />
+      <col class="c-user" />
       <col class="c-tool" />
       <col class="c-area" />
       <col class="c-prompt" />
@@ -67,6 +70,7 @@ html = f"""<!DOCTYPE html>
     <thead>
       <tr>
         <th>Date</th>
+        <th>User</th>
         <th>Tool / Model Version</th>
         <th>Area</th>
         <th>Prompt Summary</th>

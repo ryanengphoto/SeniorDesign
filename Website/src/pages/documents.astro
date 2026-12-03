@@ -4,12 +4,15 @@ import Nav from "../components/Nav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 
 const base = import.meta.env.BASE_URL;
-const pdfHref = `${base}docs/midterm-milestone.pdf`;
+const demoVideoId = "BccnFK4jjdM";
+const demoWatchUrl = `https://www.youtube.com/watch?v=${demoVideoId}`;
+const demoEmbedUrl = `https://www.youtube.com/embed/${demoVideoId}`;
+const finalPdfHref = `${base}docs/final-report.pdf`;
 ---
 
 <Base
   title="Documents | USB Peripheral Interface Security System"
-  description="Midterm milestone report for Group 19 Senior Design."
+  description="Course deliverables for Group 19 — mini demo video, reports, and project materials."
 >
   <Nav />
   <main class="mx-auto max-w-6xl px-6 pt-32 pb-16">
@@ -17,67 +20,141 @@ const pdfHref = `${base}docs/midterm-milestone.pdf`;
       <p class="font-mono text-sm tracking-widest text-accent uppercase">
         Documents
       </p>
-      <h1 class="mt-3 text-4xl font-bold tracking-tight">
-        Midterm Milestone Report
-      </h1>
+      <h1 class="mt-3 text-4xl font-bold tracking-tight">Project materials</h1>
       <p class="mt-4 max-w-2xl text-muted">
-        Midterm milestone deliverable (SD1) covering progress, design status, and
-        demonstration readiness for the USB Peripheral Interface Security System.
+        Course deliverables for Group 19 — USB Peripheral Interface Security
+        System.
       </p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a
-          href={pdfHref}
-          download="grp_19_midterm_milestone.pdf"
-          class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-[1.02]"
-        >
-          Download PDF
-        </a>
-        <a
-          href={pdfHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-accent transition-colors hover:border-accent/50"
-        >
-          Open in new tab
-        </a>
-      </div>
     </div>
 
-    <div
-      data-animate="fade-up"
-      class="mt-10 overflow-hidden rounded-2xl border border-border bg-surface"
-    >
-      <iframe
-        src={`${pdfHref}#view=FitH`}
-        title="Midterm Milestone Report PDF"
-        class="h-[min(85vh,1000px)] w-full bg-bg"
-      />
-    </div>
+    <section class="mt-10 space-y-4" data-animate="fade-up">
+      <p class="font-mono text-xs tracking-widest text-accent uppercase">
+        Due today
+      </p>
 
-    <p class="mt-4 text-center text-xs text-muted">
-      If the preview does not load, use Download PDF or Open in new tab.
-    </p>
-
-    <div
-      data-animate="fade-up"
-      class="mt-12 rounded-xl border border-border bg-surface/50 p-6"
-    >
-      <h2 class="text-lg font-semibold text-muted">Other</h2>
-      <a
-        href={`${base}documents/divide-and-conquer/`}
-        class="mt-4 flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+      <article
+        id="mini-demo"
+        class="scroll-mt-28 overflow-hidden rounded-xl border-2 border-accent/50 bg-surface"
       >
-        <div>
-          <h3 class="font-semibold">Divide and Conquer Assignment</h3>
-          <p class="mt-1 text-sm text-muted">
-            Project proposal (SD1) — view on site or download the PDF.
+        <div class="p-5 sm:p-6">
+          <p class="font-mono text-xs tracking-widest text-accent uppercase">
+            Featured
+          </p>
+          <h2 class="mt-2 text-xl font-semibold">Mini Demo Video</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            Mini demonstration assignment — short walkthrough of the current
+            system demo.
+          </p>
+          <a
+            href={demoWatchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-flex rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+          >
+            Open on YouTube &rarr;
+          </a>
+        </div>
+        <div class="border-t border-border bg-bg px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+          <div class="relative aspect-video w-full overflow-hidden rounded-lg">
+            <iframe
+              src={demoEmbedUrl}
+              title="Mini Demo Video — USB Peripheral Interface Security System"
+              class="absolute inset-0 h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </div>
+      </article>
+
+      <article
+        class="overflow-hidden rounded-xl border-2 border-accent/50 bg-surface"
+      >
+        <div class="p-5 sm:p-6">
+          <p class="font-mono text-xs tracking-widest text-accent uppercase">
+            Featured
+          </p>
+          <h2 class="mt-2 text-xl font-semibold">Final Design Report</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            SD1 final design report — uploaded December 3, 2026.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a
+              href={finalPdfHref}
+              download="grp_19_final_report.pdf"
+              class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-transform hover:scale-[1.02]"
+            >
+              Download PDF
+            </a>
+            <a
+              href={finalPdfHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+            >
+              Fullscreen / new tab
+            </a>
+            <a
+              href={`${base}documents/final/`}
+              class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+            >
+              Dedicated page &rarr;
+            </a>
+          </div>
+        </div>
+        <div class="border-t border-border bg-bg px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+          <div class="overflow-hidden rounded-lg border border-border">
+            <iframe
+              src={`${finalPdfHref}#view=FitH`}
+              title="Final Design Report PDF"
+              class="h-[min(70vh,800px)] w-full bg-bg"
+            />
+          </div>
+          <p class="mt-2 text-center text-xs text-muted">
+            If the preview does not load, use Download PDF or Fullscreen / new
+            tab.
           </p>
         </div>
-        <span class="shrink-0 text-sm font-medium text-accent">
-          View document &rarr;
-        </span>
-      </a>
-    </div>
+      </article>
+    </section>
+
+    <section class="mt-12" data-animate="fade-up">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">
+        Previous
+      </h2>
+      <div class="mt-4 grid gap-3">
+        <a
+          href={`${base}documents/midterm/`}
+          class="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h3 class="font-semibold">Midterm Milestone Report</h3>
+            <p class="mt-1 text-sm text-muted">
+              Midterm milestone (SD1) — uploaded November 13, 2026.
+            </p>
+          </div>
+          <span class="shrink-0 text-sm font-medium text-accent">
+            View document &rarr;
+          </span>
+        </a>
+        <a
+          href={`${base}documents/divide-and-conquer/`}
+          class="flex flex-col gap-2 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h3 class="font-semibold">Divide and Conquer Assignment</h3>
+            <p class="mt-1 text-sm text-muted">
+              Project proposal (SD1) — uploaded October 15, 2026.
+            </p>
+          </div>
+          <span class="shrink-0 text-sm font-medium text-accent">
+            View document &rarr;
+          </span>
+        </a>
+      </div>
+    </section>
 
     <p class="mt-10">
       <a

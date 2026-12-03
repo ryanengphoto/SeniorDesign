@@ -1,0 +1,236 @@
+                               EEL 4914 Senior Design I
+                                Final Report Guideline
+
+Format
+1. Each team member must contribute 30 pages of technical writing by the end of SD1. For
+   example, a group of 3 members is required to produce a 90-page SD1 final report while a
+   group of 5 members must produce a 150-page SD1 final report.
+2. Even though the document has multiple authors, the document must have a uniform and
+   consistent format, such that it appears as if it is written by a single author.
+3. Page count begins with the chapter on Executive Summary and ends with the chapter on
+   Conclusion. Pages prior to the Executive Summary, such as preface pages, table of
+   contents, list of tables, list of figures, etc. are not included in the page count. Appendices can
+   be of any length but are not included in the page count.
+4. Pages prior to the Executive Summary should have page numbers written in lower case
+   Roman numeral.
+5. Paper size must be 8.5’' x 11”, with 1” margins on the top, right, and bottom of each page.
+   The left margin is 1.5”. The paragraphs are to be fully justified (both left and right sides).
+   New paragraphs may begin by indenting the line or by not indenting but leaving a space.
+   However, DO NOT do both. The body font must be Times Roman, Arial, Helvetica, or be
+   approved by the instructor with a font size of 10-12 pts. Heading fonts can be no larger than
+   20 pts. The document must be single spaced. Please verify the single space requirement
+   since the MS Word default is 1.15” in most cases.
+6. The appendix must contain written authorization (emails, letters, or explicit permission
+   citations) for rights to include or use copyrighted content.
+7. All elements of the document which support the written text, such as figures, table,
+   illustrations, charts, etc. must be referred to in the text body, and the citation must appear
+   before the element is shown. Supportive elements cannot begin a chapter, section, or
+   paragraph. All supportive material must be captioned, which include the element name and
+   number and a description. If the element is not authored by you, the caption must contain
+   wording that shows you have permission to use the element. All copyrighted contents must
+   display the content’s origin or author, and an appropriate phrase such as “reprinted with
+   permission from XXX” immediately following the figure or table caption. The actual
+   permission authorization must be included in the appendices.
+8. Content that is superfluous, irrelevant, or does not directly relate to your project will
+   not be counted towards the page count.
+   WARNING: the following items should not appear in the main body of report. They are
+   allowed in appendices. Any violation may result in one letter grade deduction to the
+   Group Final Grade.
+   A. programming code
+   B. debug window screenshot
+   C. images of common hardware parts (SBC, MCU board, MCU, transformer, connector,
+       RS232, transistor, resistor, etc.)
+   D. images of pins layout
+   E. list of costs for minor components such as transistor/resistor/capacitor
+   NOTE:
+   A. Combination of all images of Breadboard testing should not be more than one page.
+   B. Combination of all images of components should be limited to two pages.
+   C. Combination of all data sheet material should be limited to two pages.
+   D. Combination of all tutorial materials should be no more than 5 pages.
+
+Content
+The final report should include, but not limited to, all the following contents.
+
+Cover Page
+•   descriptive title of the project
+•   group number
+•   group members’ names
+•   group members’ degree majors
+•   reviewers, advisors, sponsors, customers or significant contributors
+
+Table of Contents
+List of Tables
+List of Figures
+Acknowledgements (if applicable)
+
+A. Chapter 1 Executive Summary (1-2 pages)
+   • page count starts here
+
+
+
+
+                                                  2
+B. Chapter 2 Project Description (10 pages)
+   •   motivation and background
+   •   goals and objectives/design requirements including basic, advance, and stretch goals as
+       well as basic, advance, and stretch objectives
+   •   descriptions of features/functionalities
+       ➢ reference any input from customers or marketing analysis of comparable
+          products/projects that has been used to identify project features
+   •   existing product/past project/prior related work
+   •   table of at least 7 key engineering specifications with quantitative measures
+       ➢ two tables – overall system specs and component specs – are recommended
+       ➢ highlight 3 demonstrable specifications
+   •   detailed hardware block diagram (at least one)
+       ➢ use color blocks to indicate work distribution
+       ➢ indicate both the input and output of each block
+       ➢ illustrate clearly the external inputs and outputs of your system
+       ➢ use different line styles to indicate wired, wireless and power signals
+       ➢ indicate the status of each block (to be acquired, acquired, investigating, designing,
+           prototyping, completed)
+       ➢ legend (if applicable)
+       ➢ include as much detail as possible to facilitate clear understanding of the diagram
+   •   detailed software diagram/flowchart of overall system (at least one)
+       ➢ use color blocks to indicate work distribution
+       ➢ indicate both the input and output of each block
+       ➢ legend (if applicable)
+       ➢ include as much detail as possible to facilitate clear understanding of the diagram
+   •   prototype illustration/blueprint
+   •   house of quality
+
+C. Chapter 3 Research and Investigation (45-60 pages)
+   •   technology comparison and selection
+       ➢ summarize each comparison using a table and explain your selection
+       ➢ use one table for each comparison of hardware technology
+       ➢ use one table for each comparison of software technology
+   •   part comparison and selection
+       ➢ summarize each comparison using a table and explain your selection
+       ➢ use one table for each hardware part (provide at least 3 options)
+       ➢ use one table for each software (provide at least 3 options)
+
+
+                                                3
+   •   For each hardware and software part, discuss technology comparison & selection first
+       followed immediately by part/product comparison and selection for the selected
+       technology.
+   •   In general, this chapter should begin with hardware, followed by communication protocol
+       and then software.
+   •   In hardware, PSU goes last. Present power distribution/requirement of the overall system
+       using a 3-column table (component, supply voltage, etc.). Then, discuss comparison and
+       selection of energy sources followed by technology/part comparison and selection on
+       components such as converters/regulators/controllers, etc.
+   •   Each and every comparison must include, but is not limited to, the following contents:
+       ➢ Identification of critical parameters/factors and explanations of their impacts on your
+          project
+       ➢ A summary table comparing the critical parameters/factors quantitatively, rather than
+          qualitatively, whenever possible, for all options considered
+       ➢ Justifications for every selection explaining why the selected hardware or software is
+          the most appropriate choice for your project
+
+D. Chapter 4 Standards and Design Constraints (10-15 pages)
+   •   only relevant standards and design constraints should be included
+   •   discuss 2-3 standards in detail (1-2 pages each)
+  • discuss 2-3 design constraints in detail (1-2 pages each)
+  • discuss the remaining standards and design constraints briefly (half to one page each)
+NOTE: deduction of a letter grade will be enforced if page count < 9
+
+E. Chapter 5 Application of ChatGPT and Other Similar Platforms (5-8 pages)
+   •   describe the limitations, pros and cons of these platforms when applied to your project
+   • provide 3-4 examples to show how these platforms benefit (or harm) your learning
+     experience in Senior Design
+  • all prompts and outcomes must be placed in an appendix
+NOTE: you must provide proper citation to any content copied from ChatGPT; failure to do
+        so will result in plagiarism.
+
+F. Chapter 6 Hardware Design (15-20 pages)
+   • subsystem block diagram, schematic diagram, architecture, structural illustration, etc.
+  • MUST include accurate schematics of project/prototype, not generic reference schematics
+NOTE: failure to present proper schematics will result in at least one letter grade deduction
+
+
+
+                                               4
+G. Chapter 7 Software Design (10-20 pages)
+   •   software diagrams at subsystem/component level
+   •   flowchart, case diagram, state diagram, class diagram, user interface, data transfer, data
+       structure, etc.
+   •   detailed description of the student-developed driver or hardware interface, covering
+       software structure, communication protocol, interface configuration, device initialization
+       and configuration, register/command operations, data transmission and/or reception,
+       timing and synchronization requirements, error and status handling, etc.
+
+H. Chapter 8 Risk Assessment (5-10 pages)
+   • identification of three hardware or software components with the highest risk of failure
+   •   in-depth discussions on potential problems or failure modes, impacts on your project, risk
+       level, mitigation strategy, and target resolution date for each high-risk component
+   •   tables summarizing risk assessment
+
+I. Chapter 9 System Fabrication/Prototype Construction (5-10 pages)
+   • PCB layout, mechanical CAD diagram, etc.
+
+J. Chapter 10 System Testing and Evaluation (5-10 pages)
+   •   hardware and software testing
+   •   performance evaluation
+   •   optoelectronics feasibility study and testing (for all CREOL projects)
+   •   overall integration
+
+K. Chapter 11 Administrative Content (5-10 pages)
+   •   budget and financing, bill of materials, project milestones for SD1 and SD2, etc.
+   •   table of work distributions (indicate primary and secondary person)
+
+L. Chapter 12 Conclusion (2-3 pages)
+   •   page count ends here
+
+M. Appendix A – reference
+   Appendix B – copyright permission
+   Appendix C – data sheet (if necessary)
+   Appendix D – software code (if necessary)
+   Appendix E – ChatGPT prompts and outcomes (if necessary)
+   Appendix F – etc.
+
+
+                                                5
+NOTE:
+1. Your final report should conform to the above guidelines, but where appropriate, should have
+   additions or modifications (facility, equipment, user manual, etc.) specific to your project.
+2. The above sequence of items does not necessarily indicate the order of content of your report.
+   To produce a well-written report, you need to organize the content in a way that allows the
+   passages to flow, paragraphs to be coherently interconnected, and ideas to be logically
+   connected from one to another, so that your readers can easily grasp and understand the
+   overall pictures and details of your project.
+3. The page count for each chapter written above should be used as a reference. Every project
+   has a unique narrative and so, the page counts will vary from one project to another.
+4. The answer to the question “Do I need to cite this material?” is always a 'YES’. The reason is
+   simple. It is always better to provide proper citation than not. So, please contact the
+   authors/creators/producers to request for permission to use their material. All requests and
+   approvals should be documented in this section. For all requests that have been rejected, the
+   corresponding materials MUST be removed from the final document.
+
+
+
+Divide & Conquer
+
+The Divide & Conquer document should include all the following contents.
+   A. Chapter 2 Project Description
+   B. Chapter 10 Administrative Content (BOM can be excluded)
+Note: See Divide and Conquer Guideline posted on webcourses for the details.
+
+
+
+Midterm Milestone Report
+
+Each group member should contribute at least 20 pages. It should include, but not limited to, all
+the following contents.
+    A. Chapter 2 Project Description
+    B. Chapter 3 Research and Investigation
+    C. Chapter 4 Standards and Design Constraints
+    D. Chapter 6 Hardware Design
+    E. Chapter 7 Software Design
+    F. Chapter 8 Risk Assessment
+    G. Chapter 11 Administrative Content
+    H. Optoelectronics Feasibility Study and Testing (for all CREOL projects)
+
+
+
+                                                6
+

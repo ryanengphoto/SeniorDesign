@@ -35,19 +35,8 @@ class _DashboardPageState extends State<DashboardPage> {
     final hub = widget.hub;
     final events = widget.events;
     final onRequestConfirmKeyboard = widget.onRequestConfirmKeyboard;
-    final ports = telemetry?.ports ??
-        List.generate(
-          4,
-          (i) => PortStatus(
-            port: i,
-            state: PortState.disconnected,
-            threatCode: 0,
-            vid: '0x0000',
-            pid: '0x0000',
-            devClass: '0x00',
-            intClass: '0x00',
-          ),
-        );
+    // Always four cards — never bind ListView to a short/empty UART ports[].
+    final ports = (telemetry ?? TelemetryFrame.idleDisconnected()).normalizedPorts();
 
     return Center(
       child: ConstrainedBox(

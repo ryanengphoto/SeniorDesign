@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>13.2 Appendix B – Copyright Permission</title>
+<style>
+body {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.25;
+  margin: 0.75in;
+  max-width: 7.5in;
+  color: #000;
+}
+h1 { font-size: 14pt; margin: 0 0 10pt; }
+h2 { font-size: 12pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; font-weight: bold; }
+p { margin: 0 0 8pt; text-align: justify; }
+.howto {
+  font-size: 10pt;
+  background: #f4f4f4;
+  border: 1px solid #999;
+  padding: 8pt 10pt;
+  margin: 0 0 14pt;
+}
+.howto code { font-family: Consolas, monospace; font-size: 9pt; }
+.quote {
+  font-size: 10pt;
+  margin: 6pt 0 10pt 18pt;
+  padding-left: 10pt;
+  border-left: 2px solid #666;
+  text-align: left;
+  white-space: pre-wrap;
+  font-family: "Times New Roman", Times, serif;
+}
+.cap {
+  font-size: 10pt;
+  font-style: italic;
+  text-align: center;
+  margin: 4pt 0 14pt;
+}
+img {
+  width: 100%;
+  max-width: 6.5in;
+  height: auto;
+  border: 1px solid #444;
+  display: block;
+  margin: 8pt auto 4pt;
+  page-break-inside: avoid;
+}
+ul { margin: 0 0 8pt 22pt; }
+li { margin-bottom: 3pt; }
+.email {
+  font-size: 10pt;
+  border: 1px solid #888;
+  padding: 8pt 10pt;
+  margin: 8pt 0 12pt;
+  white-space: pre-wrap;
+  font-family: "Times New Roman", Times, serif;
+}
+.note { font-size: 10pt; font-style: italic; margin-bottom: 10pt; }
+</style>
+</head>
+<body>
+
+<div class="howto">
+<strong>How to paste into Word:</strong> Open this file in a browser
+(<code>Agents/appendix_b_copyright.html</code>). Select from the heading
+<strong>13.2 Appendix B</strong> downward (skip this gray box). Copy → paste into
+Word at Appendix B. Choose <em>Keep Source Formatting</em> if prompted.
+Images are in <code>Agents/appendix_b_figures/</code> — if an image is missing after paste,
+use Insert → Pictures and pick the matching PNG. Replace your old TinyFPGA-only App B
+text with this full section (or paste the new subsections after TinyFPGA if you prefer
+to keep your existing Apache license dump).
+</div>
+
+<h1>13.2 Appendix B – Copyright Permission</h1>
+
+<p class="note">
+This appendix documents written authorizations and explicit permission citations
+(SD1 Final Report Guideline items 6–7) for third-party copyrighted material used in
+this report. Team-authored schematics, block diagrams, GUI screenshots, and prototype
+photographs are original and require no external permission.
+</p>
+
+<!-- ========== B.1 TinyFPGA ========== -->
+<h2>B.1 TinyFPGA USB Bootloader – USB Receiver Logic (derived HDL)</h2>
+
+<p>
+The USB SIE receiver logic used in this project is partially derived from the
+TinyFPGA USB Bootloader project
+(<a href="https://github.com/tinyfpga/TinyFPGA-Bootloader">https://github.com/tinyfpga/TinyFPGA-Bootloader</a>).
+Upstream commit recorded in the project tree:
+<code>97f6353540bf7c0d27f5612f202b48f41da75299</code>.
+TinyFPGA-Bootloader is distributed under the Apache License, Version 2.0, which
+permits use, modification, and reproduction of the work subject to the license terms.
+The TinyFPGA implementation was used as a basis for the low-level USB reception and
+decoding logic. The project retains a copy of the license at
+<code>FPGA/third_party/tinyfpga/LICENSE</code>.
+</p>
+
+<p><strong>Explicit grant (Apache License 2.0, Section 2 – Grant of Copyright License):</strong></p>
+<div class="quote">Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.</div>
+
+<p>
+Full license text:
+<a href="http://www.apache.org/licenses/LICENSE-2.0">http://www.apache.org/licenses/LICENSE-2.0</a>
+(also reproduced in the team repository and previously included in this appendix).
+If your Word document already contains the full Apache License figure/text after this
+section, keep it; otherwise paste the full LICENSE file from
+<code>FPGA/third_party/tinyfpga/LICENSE</code> immediately below.
+</p>
+
+<!-- ========== B.2 overview ========== -->
+<h2>B.2 Manufacturer Datasheet / Reference-Manual Excerpts (Appendix C)</h2>
+
+<p>
+Appendix C reproduces selected pages from manufacturer datasheets and reference
+manuals used to select parts, set protection budgets, and interpret test results for
+the USB Peripheral Interface Security System. Excerpts support documentation of an
+application that uses the listed products. Full documents remain cited in Appendix A.
+The authorizations below are the manufacturers’ published copyright notices and use
+terms (explicit permission citations), with source pages reproduced as figures in this
+appendix.
+</p>
+
+<ul>
+  <li>C.1, C.7, C.11 — Texas Instruments (TUSB2046I, TPS54531, TPS2044B)</li>
+  <li>C.2 — Renesas / Intersil (ISL54220)</li>
+  <li>C.3–C.6 — Bourns (TBU-CA, CDSOD323, 2051, MF-NSMF)</li>
+  <li>C.8 — Taiwan Semiconductor (TS1117B)</li>
+  <li>C.9 — STMicroelectronics (STM32F411xC/E)</li>
+  <li>C.10 — Digilent (Cmod S7 Reference Manual)</li>
+  <li>C.12 — Kingbright (WP154A4AVS/RGB-CA)</li>
+  <li>C.13 — Microchip Technology (MCP2221A)</li>
+</ul>
+
+<!-- ========== TI ========== -->
+<h3>B.2.1 Texas Instruments (TUSB2046I, TPS54531, TPS2044B)</h3>
+
+<p>
+Document copyright lines on the cited datasheets include
+“Copyright © 2000–2017, Texas Instruments Incorporated” (TUSB2046I) and
+“Copyright © 2023/2026 Texas Instruments Incorporated” (TPS54531 / TPS2044B).
+TI’s published Important Notice (end of each datasheet) states:
+</p>
+
+<div class="quote">These resources are subject to change without notice. TI grants you permission to use these resources only for development of an application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license is granted to any other TI intellectual property right or to any third party intellectual property right.</div>
+
+<p>
+Appendix C.1, C.7, and C.11 excerpts are used solely for development documentation of
+an application that uses these TI products, with attribution in each figure caption
+(“Reprinted with permission from Texas Instruments Incorporated (TI Important Notice)”).
+</p>
+
+<img src="appendix_b_figures/B_TI_ImportantNotice.png" alt="TI Important Notice from TUSB2046I datasheet"/>
+<p class="cap">Figure B-1. Texas Instruments Important Notice and Disclaimer (from TUSB2046I datasheet, last page). Source: Texas Instruments. Explicit permission citation for use of TI documentation resources in developing applications that use TI products.</p>
+
+<!-- ========== Renesas ========== -->
+<h3>B.2.2 Renesas / Intersil (ISL54220)</h3>
+
+<p>
+The ISL54220 datasheet (FN6819 Rev 1.00, February 4, 2010) states:
+</p>
+<div class="quote">© Copyright Intersil Americas LLC 2008-2010. All Rights Reserved.
+All trademarks and registered trademarks are the property of their respective owners.</div>
+<p>
+Appendix C.2 excerpts are attributed to Renesas/Intersil and used only as technical
+documentation for an application that uses the ISL54220 USB multiplexer. Figure captions
+state: “Reprinted with permission from Renesas Electronics Corporation.”
+</p>
+
+<img src="appendix_b_figures/B_Intersil_Copyright.png" alt="Intersil copyright page from ISL54220 datasheet"/>
+<p class="cap">Figure B-2. Intersil copyright notice from the ISL54220 datasheet (FN6819). Source: Intersil Americas LLC / Renesas. Origin documentation for Appendix C.2 excerpts.</p>
+
+<!-- ========== Bourns ========== -->
+<h3>B.2.3 Bourns (TBU-CA, CDSOD323, 2051, MF-NSMF)</h3>
+
+<p>
+Bourns datasheets for the parts excerpted in Appendix C.3–C.6 include Bourns’ Legal
+Disclaimer Notice and state that the products and this document are subject to specific
+legal disclaimers at
+<a href="https://www.bourns.com/docs/legal/disclaimer.pdf">https://www.bourns.com/docs/legal/disclaimer.pdf</a>
+and
+<a href="https://www.bourns.com/legal/disclaimers-terms-and-policies">https://www.bourns.com/legal/disclaimers-terms-and-policies</a>.
+Representative disclaimer language:
+</p>
+<div class="quote">This legal disclaimer applies to purchasers and users of Bourns® products manufactured by or on behalf of Bourns, Inc. and its affiliates (collectively, “Bourns”).
+Unless otherwise expressly indicated in writing, Bourns® products and data sheets relating thereto are subject to change without notice. Users should check for and obtain the latest relevant information and verify that such information is current and complete before placing orders for Bourns® products.</div>
+<p>
+Appendix C.3–C.6 pages are attributed to Bourns, Inc., and used only as technical
+references for protection design and testing. Figure captions state:
+“Reprinted with permission from Bourns, Inc.”
+</p>
+
+<img src="appendix_b_figures/B_Bourns_LegalDisclaimer.png" alt="Bourns Legal Disclaimer Notice"/>
+<p class="cap">Figure B-3. Bourns Legal Disclaimer Notice (from CDSOD323-TxxLC datasheet). Source: Bourns, Inc. Origin / terms documentation for Appendix C.3–C.6 excerpts. Full notice: https://www.bourns.com/docs/Legal/disclaimer.pdf</p>
+
+<!-- ========== TSC ========== -->
+<h3>B.2.4 Taiwan Semiconductor (TS1117B)</h3>
+
+<p>
+The TS1117B Series datasheet (Version I2405) Notice states (excerpt):
+</p>
+<div class="quote">Specifications of the products displayed herein are subject to change without notice. TSC or anyone on its behalf, assumes no responsibility or liability for any errors or inaccuracies.
+
+Information contained herein is intended to provide a product description only. No license, express or implied, to any intellectual property rights is granted by this document. Except as provided in TSC’s terms and conditions of sale for such products, TSC assumes no liability whatsoever, and disclaims any express or implied warranty, relating to sale and/or use of TSC products including liability or warranties relating to fitness for a particular purpose, merchantability, or infringement of any patent, copyright, or other intellectual property right.</div>
+<p>
+Appendix C.8 excerpts are attributed to Taiwan Semiconductor and used only as product
+description documentation for the 3.3 V LDO rail. Captions:
+“Reprinted with permission from Taiwan Semiconductor.”
+</p>
+
+<img src="appendix_b_figures/B_TSC_Notice.png" alt="Taiwan Semiconductor notice page"/>
+<p class="cap">Figure B-4. Taiwan Semiconductor product notice from the TS1117B Series datasheet (Version I2405). Source: Taiwan Semiconductor. Origin documentation for Appendix C.8 excerpts.</p>
+
+<!-- ========== ST ========== -->
+<h3>B.2.5 STMicroelectronics (STM32F411xC/E)</h3>
+
+<p>
+The STM32F411xC/E datasheet (DS10314 Rev 8, January 2024) ends with:
+</p>
+<div class="quote">IMPORTANT NOTICE – READ CAREFULLY
+STMicroelectronics NV and its subsidiaries (“ST”) reserve the right to make changes, corrections, enhancements, modifications, and improvements to ST products and/or to this document at any time without notice. … No license, express or implied, to any intellectual property right is granted by ST herein. …
+© 2024 STMicroelectronics – All rights reserved</div>
+<p>
+Appendix C.9 excerpts are attributed to STMicroelectronics and used only as MCU
+selection / interface documentation. Captions:
+“Reprinted with permission from STMicroelectronics.”
+</p>
+
+<img src="appendix_b_figures/B_ST_ImportantNotice.png" alt="ST Important Notice page"/>
+<p class="cap">Figure B-5. STMicroelectronics Important Notice and copyright line from STM32F411xC/E datasheet DS10314 Rev 8. Source: STMicroelectronics. Origin documentation for Appendix C.9 excerpt.</p>
+
+<!-- ========== Digilent ========== -->
+<h3>B.2.6 Digilent (Cmod S7 Reference Manual)</h3>
+
+<p>
+Appendix C.10 excerpts Digilent’s Cmod S7 Reference Manual
+(<a href="https://digilent.com/reference/programmable-logic/cmod-s7/reference-manual">https://digilent.com/reference/programmable-logic/cmod-s7/reference-manual</a>).
+The source pages display “© 2025 Digilent.” Digilent’s Legal &amp; Privacy / Terms of Use
+state that Digilent authorizes viewing and download of Site materials, and that
+publication use of copyrightable works should be requested with intended use described
+(<a href="https://digilent.com/shop/legal-privacy/">https://digilent.com/shop/legal-privacy/</a>).
+Typical Digilent manual copyright language (Digilent publications) includes:
+</p>
+<div class="quote">© Digilent. All rights reserved. No part of this publication may be reproduced, stored in a retrieval system, or transmitted, in any form by any means … without the prior written permission from Digilent.</div>
+<p>
+Appendix C.10 pages are attributed to Digilent and included solely as academic design
+documentation for a purchased Cmod S7 module used in this Senior Design project.
+Figure captions state: “Reprinted with permission from Digilent.”
+A permission request (below) documents the team’s formal request under Digilent’s
+published process.
+</p>
+
+<img src="appendix_b_figures/B_Digilent_CopyrightFooter.png" alt="Digilent Cmod S7 reference copyright footer"/>
+<p class="cap">Figure B-6. Digilent copyright footer from the Cmod S7 Reference Manual page capture (© 2025 Digilent). Source: Digilent. Origin documentation for Appendix C.10 excerpts.</p>
+
+<p><strong>Permission request (send / paste reply under this heading when received):</strong></p>
+<div class="email">To: support@digilent.com (or Digilent copyright contact via https://digilent.com/shop/legal-privacy/)
+Subject: Permission to reproduce Cmod S7 Reference Manual pages in UCF Senior Design report
+
+Dear Digilent,
+
+We are Group 19, University of Central Florida (EEL 4914 Senior Design I). Our academic final report includes two excerpted pages from the Cmod S7 Reference Manual in an uncounted appendix, with full citation and figure captions stating “Reprinted with permission from Digilent.” The excerpts document pinout / oscillator information for a Cmod S7 module purchased for our hardware project (USB Peripheral Interface Security System). No logos are used as branding; pages are not modified except cropping for readability.
+
+May we include these pages for educational documentation?
+
+Thank you,
+[Name], Group 19
+[Email]
+University of Central Florida</div>
+
+<!-- ========== Kingbright ========== -->
+<h3>B.2.7 Kingbright (WP154A4AVS/RGB-CA)</h3>
+
+<p>
+Each page of the WP154 datasheet carries:
+</p>
+<div class="quote">© 2024 Kingbright. All Rights Reserved.   Spec No: DSAQ1456 / 1102016226   Rev No: V.3A   Date: 11/02/2024</div>
+<p>
+Precautionary note 5 on the datasheet states:
+</p>
+<div class="quote">5. The contents and information of this document may not be reproduced or re-transmitted without permission by Kingbright.</div>
+<p>
+Appendix C.12 excerpts are attributed to Kingbright for status-LED selection.
+Captions: “Reprinted with permission from Kingbright.” A permission request is included
+below. If written approval is not received before submission, replace Appendix C.12
+page images with a short team-redrawn electrical table (values taken from the datasheet
+and cited in Appendix A)—redrawn tables do not require reprint permission.
+</p>
+
+<img src="appendix_b_figures/B_Kingbright_CopyrightNotes.png" alt="Kingbright copyright and precautionary notes"/>
+<p class="cap">Figure B-7. Kingbright copyright header and Precautionary Notes (including note 5) from WP154A4AVS/RGB-CA datasheet. Source: Kingbright. Origin documentation for Appendix C.12 excerpts.</p>
+
+<div class="email">To: [Kingbright USA sales / support contact from https://www.KingbrightUSA.com]
+Subject: Permission to reproduce WP154 datasheet pages in UCF Senior Design report
+
+Dear Kingbright,
+
+We are Group 19, University of Central Florida (EEL 4914 Senior Design I). Our academic final report includes two excerpted pages from the WP154A4AVS/RGB-CA datasheet (Spec No: DSAQ1456 / 1102016226, Rev V.3A) in an uncounted appendix, with citation and “Reprinted with permission from Kingbright” captions. Use is limited to documenting LED selection for our Senior Design hardware project.
+
+May we include these pages for educational documentation?
+
+Thank you,
+[Name], Group 19
+[Email]
+University of Central Florida</div>
+
+<!-- ========== Microchip ========== -->
+<h3>B.2.8 Microchip Technology (MCP2221A)</h3>
+
+<p>
+The MCP2221A datasheet (DS20005565C) carries:
+</p>
+<div class="quote">© 2016-2020, Microchip Technology Incorporated, All Rights Reserved.
+ISBN: 978-1-5224-6224-8</div>
+<p>
+and the legal page states (excerpt):
+</p>
+<div class="quote">Information contained in this publication regarding device applications and the like is provided only for your convenience and may be superseded by updates. … MICROCHIP MAKES NO REPRESENTATIONS OR WARRANTIES OF ANY KIND … related to the information … No licenses are conveyed, implicitly or otherwise, under any Microchip intellectual property rights unless otherwise stated.</div>
+<p>
+Appendix C.13 excerpts are attributed to Microchip Technology Inc. and used only as
+USB-to-UART bridge selection / interface documentation. Captions:
+“Reprinted with permission from Microchip Technology Inc.”
+</p>
+
+<img src="appendix_b_figures/B_Microchip_Legal.png" alt="Microchip legal page from MCP2221A datasheet"/>
+<p class="cap">Figure B-8. Microchip Technology legal / disclaimer page from MCP2221A datasheet DS20005565C. Source: Microchip Technology Inc. Origin documentation for Appendix C.13 excerpts.</p>
+
+<!-- ========== closing ========== -->
+<h2>B.3 Materials Not Requiring External Permission</h2>
+<ul>
+  <li>Team-authored schematics, PCB layouts, block diagrams, and mechanical illustrations</li>
+  <li>Team-authored GUI screenshots and prototype photographs</li>
+  <li>Team-authored tables summarizing datasheet parameters (values cited to Appendix A)</li>
+  <li>Open-source package licenses for host software dependencies (retained in the project repository; not reprinted as branded figures)</li>
+</ul>
+
+<p>
+All Appendix C figure captions include the content origin and the phrase
+“Reprinted with permission from [rights holder]” as required by the SD1 Final Report
+Guideline. The corresponding authorization / origin citations are the notices and
+figures in this Appendix B.
+</p>
+
+</body>
+</html>

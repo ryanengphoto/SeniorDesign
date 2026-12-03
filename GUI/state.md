@@ -3,7 +3,11 @@
 **Last updated:** 2026-11-20  
 **Status:** Flutter operator console — mock for offline demo (`make dev`), serial for hardware (`make windows-serial` / COM). Bench stack (GUI ↔ Black Pill UART ↔ FPGA SPI bring-up) has been verified end-to-end. `mcu_sim` remains a **dummy** UART peer when used.
 
-**Event log:** Unplug after a sticky FPGA threat (e.g. keystroke burst) logs `Device disconnected` only — it does **not** re-emit the threat summary (fabric keeps the threat nibble until clear_fault).
+**Event log:** Unplug after a sticky FPGA threat (e.g. keystroke burst) logs `Device disconnected` only — it does **not** re-emit the threat summary. Fabric/MCU keep the threat nibble sticky until operator **Restore** / `clear_fault` (ack). Port card may still show the threat on `DISCONNECTED` until then.
+
+**Port cards:** Dashboard always shows four cards (`normalizedPorts`). Link-down used to publish `ports: []` and blank the list — that path now emits idle disconnected placeholders.
+
+**HID confirm dialog:** Fabric asserts pending from attach (VID may still be `0x0000`). Console waits until VID is non-zero (or interface class is HID) before opening the popup so demo identity is populated.
 
 **Run:** `make dev` from `GUI/` → http://127.0.0.1:7357 (mode badge shows `MOCK`). Hardware: `make windows-serial` (or `.\scripts\run_windows_serial.ps1`).
 

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>13.3 Appendix C – Data Sheet Essentials</title>
+<style>
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.25; max-width: 7in; margin: 1in; }
+  h1 { font-size: 14pt; margin: 0 0 6pt; }
+  h2 { font-size: 12pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+  p, li { margin: 0 0 6pt; }
+  .note { font-size: 10pt; font-style: italic; margin-bottom: 14pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 10pt; }
+  th, td { border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; }
+  th { background: #f0f0f0; text-align: left; }
+  .src { font-size: 9pt; color: #333; margin-top: -2pt; margin-bottom: 10pt; }
+  .why { font-size: 10pt; margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<h1>13.3 Appendix C – Data Sheet Essentials</h1>
+<p class="note">
+  This appendix summarizes only the manufacturer specifications used in design, protection budgeting, and testing for the USB Peripheral Interface Security System.
+  Full datasheets are cited in Appendix A; full PDFs are not reproduced here.
+</p>
+
+<!-- ===================== C.1 ===================== -->
+<h2>C.1 Texas Instruments TUSB2046I — 4-Port USB Hub</h2>
+<p class="why"><b>Why it matters:</b> Selected hub IC; FS/LS downstream ports; self-powered operation; 6 MHz crystal / 48 MHz clock options.</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Role</td><td>USB 1.1/2.0 full-speed hub (upstream + 4 downstream)</td></tr>
+  <tr><td>Downstream speed</td><td>Full-speed and low-speed</td></tr>
+  <tr><td>Logic supply</td><td>3.3 V</td></tr>
+  <tr><td>Power modes</td><td>Self-powered or bus-powered</td></tr>
+  <tr><td>Overcurrent / power switching</td><td>Ganged or per-port reporting / switching supported</td></tr>
+  <tr><td>Clock</td><td>6 MHz crystal input or 48 MHz clock input</td></tr>
+  <tr><td>Package (typical)</td><td>32-pin LQFP or QFN</td></tr>
+  <tr><td>Firmware</td><td>State-machine hub — no MCU firmware inside the hub IC</td></tr>
+</table>
+<p class="src">Source: TI TUSB2046x datasheet (SLLS413). App. A [9]/[42].</p>
+
+<!-- ===================== C.2 ===================== -->
+<h2>C.2 Renesas / Intersil ISL54220 — High-Speed USB Mux</h2>
+<p class="why"><b>Why it matters:</b> Per-port isolation switch; OE opens both D+/D−; data-pin abs-max used in USB Killer protection pass/fail.</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Function</td><td>Dual SPDT (DPDT) USB HS/FS mux</td></tr>
+  <tr><td>V<sub>DD</sub></td><td>2.7 V to 5.5 V (design uses 3.3 V)</td></tr>
+  <tr><td>r<sub>ON</sub> (typ @ 3.3 V)</td><td>~6 Ω</td></tr>
+  <tr><td>Bandwidth (−3 dB)</td><td>742 MHz typ.</td></tr>
+  <tr><td>C<sub>ON</sub> @ 240 MHz</td><td>4.2 pF typ.</td></tr>
+  <tr><td>D+/D− overvoltage tolerance (feature)</td><td>to 5.5 V</td></tr>
+  <tr><td>Abs. max HSD pins to GND</td><td>−0.3 V to 6.5 V</td></tr>
+  <tr><td>Control</td><td>SEL selects channel; <b>OE = 1 opens all switches</b> (used as isolate)</td></tr>
+  <tr><td>Turn-ON / Turn-OFF</td><td>t<sub>ON</sub> ≈ 35 ns typ.; <b>t<sub>OFF</sub> ≈ 27 ns typ.</b> (V<sub>DD</sub>=3.3 V)</td></tr>
+  <tr><td>Logic levels (2.7–3.6 V V<sub>DD</sub>)</td><td>≤0.5 V = 0; ≥1.4 V = 1</td></tr>
+  <tr><td>Selected package</td><td>10-Ld MSOP (ISL54220IUZ-T)</td></tr>
+</table>
+<p class="src">Source: Renesas/Intersil ISL54220 datasheet (FN6819). App. A [53].</p>
+
+<!-- ===================== C.3 ===================== -->
+<h2>C.3 Bourns TBU-CA065-050-WH — Transient Blocking Unit</h2>
+<p class="why"><b>Why it matters:</b> Series barrier on D+/D−; trigger current and series R enter USB FS impedance budget; V<sub>imp</sub> vs USB Killer peaks.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (TBU-CA065-050-WH)</th></tr>
+  <tr><td>Peak impulse withstand V<sub>imp</sub></td><td>650 V (&lt;10 ms)</td></tr>
+  <tr><td>Min. trigger current I<sub>trigger</sub></td><td>50 mA</td></tr>
+  <tr><td>Series resistance R<sub>device</sub></td><td>17.7 Ω typ. / 20.3 Ω max.</td></tr>
+  <tr><td>Reset voltage V<sub>reset</sub></td><td>12 V typ. (16 V nom. band; 20 V max.)</td></tr>
+  <tr><td>Block / operate time</td><td>~1 µs after I &gt; I<sub>trigger</sub></td></tr>
+  <tr><td>Placement</td><td>In series with each USB data line, ahead of protected-side TVS</td></tr>
+</table>
+<p class="src">Source: Bourns TBU-CA Series datasheet. App. A [36].</p>
+
+<!-- ===================== C.4 ===================== -->
+<h2>C.4 Bourns CDSOD323-T05LC — Bidirectional Ultra-Low-C TVS</h2>
+<p class="why"><b>Why it matters:</b> Clamps protected-side D+/D−; ~1 pF keeps USB capacitance budget; used after TBU.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (T05LC bidirectional)</th></tr>
+  <tr><td>Working peak voltage V<sub>WM</sub></td><td>5.0 V</td></tr>
+  <tr><td>Min. breakdown @ 1 mA</td><td>6.0 V</td></tr>
+  <tr><td>Max clamp @ 1 A</td><td>9.8 V</td></tr>
+  <tr><td>Typical clamp (8/20 µs)</td><td>18.3 V @ 15 A</td></tr>
+  <tr><td>Typical capacitance</td><td>~1.0 pF @ 0 V, 1 MHz</td></tr>
+  <tr><td>ESD (IEC 61000-4-2 contact)</td><td>up to ±30 kV (max rating)</td></tr>
+  <tr><td>Peak pulse power</td><td>350 W (8/20 µs)</td></tr>
+  <tr><td>Package</td><td>SOD-323</td></tr>
+</table>
+<p class="src">Source: Bourns CDSOD323-TxxLC datasheet. App. A [45].</p>
+
+<!-- ===================== C.5 ===================== -->
+<h2>C.5 Bourns 2051-09-SM — Gas Discharge Tube</h2>
+<p class="why"><b>Why it matters:</b> First-stage sparkover on USB Killer-class pulses; low C for data lines.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (2051-09)</th></tr>
+  <tr><td>DC sparkover @ 100 V/s</td><td>90 V ±30%</td></tr>
+  <tr><td>Impulse sparkover</td><td>&lt;500 V @ 100 V/µs; &lt;600 V @ 1000 V/µs</td></tr>
+  <tr><td>Capacitance</td><td>&lt;0.5 pF @ 1 MHz (typ. ~0.4 pF family)</td></tr>
+  <tr><td>Insulation resistance</td><td>&gt;1 GΩ</td></tr>
+  <tr><td>Impulse discharge current</td><td>2000 A class (8/20 µs family rating)</td></tr>
+</table>
+<p class="src">Source: Bourns 2051 Series datasheet. App. A [48].</p>
+
+<!-- ===================== C.6 ===================== -->
+<h2>C.6 Bourns MF-NSMF075 — PPTC Resettable Fuse (VBUS)</h2>
+<p class="why"><b>Why it matters:</b> Limits VBUS current while USB Killer charges; hold/trip vs hub port budget.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (MF-NSMF075)</th></tr>
+  <tr><td>V<sub>max</sub></td><td>6 V</td></tr>
+  <tr><td>I<sub>max</sub></td><td>100 A</td></tr>
+  <tr><td>I<sub>hold</sub> @ 23 °C</td><td>0.75 A</td></tr>
+  <tr><td>I<sub>trip</sub> @ 23 °C</td><td>1.50 A</td></tr>
+  <tr><td>R<sub>min</sub> / R<sub>1max</sub></td><td>0.10 Ω / 0.40 Ω</td></tr>
+  <tr><td>Max time-to-trip</td><td>0.20 s @ 8 A (datasheet row)</td></tr>
+  <tr><td>Package</td><td>1206 SMT</td></tr>
+</table>
+<p class="src">Source: Bourns MF-NSMF Series datasheet. App. A [49].</p>
+
+<!-- ===================== C.7 ===================== -->
+<h2>C.7 Texas Instruments TPS54531 — 5 V Buck Converter</h2>
+<p class="why"><b>Why it matters:</b> Main 5 V rail from auxiliary input for self-powered hub + ports.</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Input range</td><td>3.5 V to 28 V</td></tr>
+  <tr><td>Output current</td><td>up to 5 A continuous</td></tr>
+  <tr><td>High-side R<sub>DS(on)</sub></td><td>80 mΩ integrated MOSFET</td></tr>
+  <tr><td>Switching frequency</td><td>570 kHz fixed</td></tr>
+  <tr><td>Output</td><td>Adjustable down to 0.8 V (set to 5 V in design)</td></tr>
+  <tr><td>Protections</td><td>OVP, cycle-by-cycle current limit, thermal shutdown, UVLO</td></tr>
+  <tr><td>Package</td><td>8-pin SO PowerPAD</td></tr>
+</table>
+<p class="src">Source: TI TPS54531 datasheet. App. A [83].</p>
+
+<!-- ===================== C.8 ===================== -->
+<h2>C.8 TS1117B 3.3 V LDO (regulator family used for 3.3 V rail)</h2>
+<p class="why"><b>Why it matters:</b> 3.3 V for MCU/FPGA I/O / hub logic from 5 V trunk.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (typical 1117-class / TS1117B family)</th></tr>
+  <tr><td>Output</td><td>Fixed 3.3 V variant (TS1117BCW33 or equivalent on BOM)</td></tr>
+  <tr><td>Current</td><td>up to ~1 A class LDO</td></tr>
+  <tr><td>Protections</td><td>Current limit + thermal shutdown (family)</td></tr>
+  <tr><td>Package</td><td>SOT-223 (hand-solder / rework friendly)</td></tr>
+</table>
+<p class="src">Source: Taiwan Semiconductor TS1117B datasheet / App. A [82]. Verify exact marking on assembled BOM.</p>
+
+<!-- ===================== C.9 ===================== -->
+<h2>C.9 STMicroelectronics STM32F411xC/E — Management MCU</h2>
+<p class="why"><b>Why it matters:</b> SPI master to FPGA, UART to host GUI, policy/LED control.</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Core</td><td>Arm Cortex-M4F up to 100 MHz</td></tr>
+  <tr><td>Flash / SRAM</td><td>up to 512 KB / 128 KB</td></tr>
+  <tr><td>Supply</td><td>1.7 V to 3.6 V (3.3 V in design)</td></tr>
+  <tr><td>Relevant peripherals</td><td>SPI, USART/UART, GPIO, USB OTG FS (dev board)</td></tr>
+  <tr><td>I/O</td><td>Many 5 V-tolerant pins (device-dependent)</td></tr>
+  <tr><td>Board used in SD1</td><td>NUCLEO-F411RE / Black Pill F411CE class module</td></tr>
+</table>
+<p class="src">Source: ST STM32F411xC/E datasheet DS10314. App. A [87]. Ref. manual RM0383 in App. A [63].</p>
+
+<!-- ===================== C.10 ===================== -->
+<h2>C.10 Digilent Cmod S7 — Spartan-7 FPGA Module</h2>
+<p class="why"><b>Why it matters:</b> Security monitor fabric host; 12 MHz onboard oscillator → MMCM 48 MHz USB oversample clock.</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>FPGA</td><td>AMD/Xilinx Spartan-7 XC7S25 (Cmod S7-25)</td></tr>
+  <tr><td>Form factor</td><td>48-pin DIP module (daughterboard)</td></tr>
+  <tr><td>Onboard clock</td><td>12 MHz oscillator (fabric input)</td></tr>
+  <tr><td>Programming</td><td>USB-JTAG via micro-USB</td></tr>
+  <tr><td>User I/O</td><td>32 user I/O on headers (project uses subset for USB taps, SPI, kill)</td></tr>
+</table>
+<p class="src">Source: Digilent Cmod S7 reference / RM. App. A [39]/[59].</p>
+
+<!-- ===================== C.11 ===================== -->
+<h2>C.11 Texas Instruments TPS2044B — VBUS Power-Distribution Switch</h2>
+<p class="why"><b>Why it matters:</b> Per-port / multi-channel VBUS switching and overcurrent (if populated per schematic/BOM).</p>
+<table>
+  <tr><th>Parameter</th><th>Value (TPS20xxB family / TPS2044B)</th></tr>
+  <tr><td>Switch R<sub>DS(on)</sub></td><td>70 mΩ typ. high-side MOSFET</td></tr>
+  <tr><td>Continuous current</td><td>500 mA per switch</td></tr>
+  <tr><td>Current limit</td><td>0.75 A min / 1.25 A max</td></tr>
+  <tr><td>Operating V</td><td>2.7 V to 5.5 V</td></tr>
+  <tr><td>Fault</td><td>Deglitched OC output; thermal shutdown</td></tr>
+</table>
+<p class="src">Source: TI TPS20xxB datasheet. Confirm exact channel mapping on schematic.</p>
+
+<!-- ===================== C.12 ===================== -->
+<h2>C.12 Amphenol FCI 87583-3010RPALF — USB Type-A Receptacle</h2>
+<p class="why"><b>Why it matters:</b> Selected SMT USB-A downstream/upstream connector mechanical ratings.</p>
+<table>
+  <tr><th>Parameter</th><th>Value (from selection / Digi-Key drawing set)</th></tr>
+  <tr><td>Type</td><td>USB 2.0 Type-A receptacle, SMT</td></tr>
+  <tr><td>Current rating (sel. notes)</td><td>3 A class contact rating in comparison table</td></tr>
+  <tr><td>Mating cycles (sel. notes)</td><td>9000 cycles class</td></tr>
+</table>
+<p class="src">Source: Amphenol/Digi-Key 87583 drawing (ELX-N-42916). App. A [54].</p>
+
+<!-- ===================== C.13 ===================== -->
+<h2>C.13 Kingbright WP154A4AVS/RGB-CA — RGB Status LED</h2>
+<p class="why"><b>Why it matters:</b> Per-port status indicator drive levels.</p>
+<table>
+  <tr><th>Parameter</th><th>Hyper Red</th><th>Green</th><th>Blue</th></tr>
+  <tr><td>V<sub>F</sub> typ @ 20 mA</td><td>2.2 V</td><td>3.3 V</td><td>3.3 V</td></tr>
+  <tr><td>V<sub>F</sub> max @ 20 mA</td><td>2.8 V</td><td>4.1 V</td><td>4.0 V</td></tr>
+  <tr><td>DC I<sub>F</sub> max</td><td>30 mA</td><td>25 mA</td><td>30 mA</td></tr>
+  <tr><td>Viewing / package</td><td colspan="3">T-1¾ (5 mm) right-angle PCB indicator, common-anode RGB</td></tr>
+</table>
+<p class="src">Source: Kingbright WP154A4AVS/RGB-CA datasheet. App. A [56].</p>
+
+<p class="note" style="margin-top:18pt;">
+  <b>Not included here (comparison-only / non-BOM):</b> ESD122, TPD2E2U06, FSUSB42, TS3USB221, CY7C65632, USB2514B, Omron G6K, Digilent Basys/Arty/Cmod A7, RP2040, ESP32 — keep those as Appendix A citations only unless the assembled schematic uses them.
+</p>
+
+</body>
+</html>

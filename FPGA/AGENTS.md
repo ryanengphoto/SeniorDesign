@@ -58,6 +58,8 @@ make -C FPGA sim-all
 make -C FPGA cov-verilator
 make -C FPGA synth
 make -C FPGA build
+make -C FPGA bin
+make -C FPGA flash
 make -C FPGA gui
 ```
 

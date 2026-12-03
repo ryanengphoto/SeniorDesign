@@ -308,7 +308,8 @@ void main() {
     device.emit();
     await _settle();
 
-    // FPGA keeps threat nibble sticky after SE0; MCU still reports DISCONNECTED.
+    // Sticky threat after SE0 is intentional until operator Restore; HubService
+    // must still only log disconnect (no second burst event).
     device.setPort(
       _port(
         0,

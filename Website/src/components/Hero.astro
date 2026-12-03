@@ -4,10 +4,10 @@ const base = import.meta.env.BASE_URL;
 
 <section
   data-hero
-  class="relative flex min-h-[90vh] items-center overflow-hidden pt-20"
+  class="relative overflow-hidden pt-24 pb-10"
 >
   <div
-    class="hero-glow pointer-events-none absolute -top-32 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
+    class="hero-glow pointer-events-none absolute -top-32 left-1/2 h-[360px] w-[560px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
   >
   </div>
   <div
@@ -15,49 +15,53 @@ const base = import.meta.env.BASE_URL;
   >
   </div>
 
-  <div class="relative mx-auto max-w-6xl px-6 py-24">
-    <p
-      data-hero-item
-      class="mb-4 font-mono text-sm tracking-widest text-accent uppercase"
-    >
-      Group 19 · Fall 2026 / Spring 2027 · ECE Senior Design
-    </p>
-    <h1
-      data-hero-item
-      class="max-w-4xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl"
-    >
-      USB Peripheral Interface<br />
-      <span class="text-accent">Security System</span>
-    </h1>
-    <p
-      data-hero-item
-      class="mt-6 max-w-2xl text-lg leading-relaxed text-muted"
-    >
-      A four-port USB hub with hardware-enforced surge protection, port isolation,
-      and FPGA-based defenses against BadUSB, HID injection, and other
-      device-based attacks.
-    </p>
-    <div data-hero-item class="mt-10 flex flex-wrap gap-4">
-      <a
-        href={`${base}documents/`}
-        class="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-bg transition-transform hover:scale-[1.02] active:scale-[0.98]"
-      >
-        Midterm Milestone Report
-      </a>
-      <a
-        href={`${base}team/`}
-        class="rounded-lg border border-border px-6 py-3 text-sm font-medium text-text transition-colors hover:border-accent/50 hover:text-accent"
-      >
-        Meet the team
-      </a>
-      {/* Hidden until architecture diagrams are ready for the public site
-      <a
-        href="#architecture"
-        class="rounded-lg border border-border px-6 py-3 text-sm font-medium text-text transition-colors hover:border-accent/50 hover:text-accent"
-      >
-        View architecture
-      </a>
-      */}
+  <div class="relative mx-auto max-w-6xl px-6">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+      <img
+        data-hero-item
+        src={`${base}branding/logo.png`}
+        alt="USB Peripheral Interface Security System badge"
+        width="128"
+        height="128"
+        class="h-24 w-24 shrink-0 rounded-full object-cover sm:h-28 sm:w-28 lg:h-32 lg:w-32"
+      />
+      <div class="min-w-0">
+        <p
+          data-hero-item
+          class="mb-3 font-mono text-sm tracking-widest text-accent uppercase"
+        >
+          Group 19 · Fall 2026 / Spring 2027 · ECE Senior Design
+        </p>
+        <h1
+          data-hero-item
+          class="max-w-4xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl"
+        >
+          USB Peripheral Interface<br />
+          <span class="text-accent">Security System</span>
+        </h1>
+        <p
+          data-hero-item
+          class="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
+        >
+          A four-port USB 2.0 hub that protects the host with per-port surge
+          handling, FPGA inspection, and an operator console for confirming HID
+          devices and isolating suspicious ports.
+        </p>
+        <div data-hero-item class="mt-6 flex flex-wrap gap-3">
+          <a
+            href="#mini-demo"
+            class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            Mini Demo Video
+          </a>
+          <a
+            href="#final-report"
+            class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            Final SD1 Report
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

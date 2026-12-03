@@ -51,7 +51,7 @@ SIM_ALL_TOPS := \
 	tb_cov_isolation \
 	tb_cov_sniffer
 
-.PHONY: help build synth sim sim-all cov-verilator iso-verilator prog gui clean check-vivado check-verilator
+.PHONY: help build bin flash synth sim sim-all cov-verilator iso-verilator prog gui clean check-vivado check-verilator
 
 .DEFAULT_GOAL := help
 
@@ -60,7 +60,9 @@ help:
 	@echo ""
 	@echo "  make build      Synth + implement + write bitstream"
 	@echo "  make build ENABLE_SELFSTIM=0   Live-tap bit (no boot dummy HID)"
-	@echo "  make prog       Program Cmod S7 with latest impl .bit (board plugged in)"
+	@echo "  make bin        Write SPIx4 .bin from latest .bit (for QSPI flash)"
+	@echo "  make flash      Program Cmod S7 QSPI (persistent; needs .bin + board)"
+	@echo "  make prog       Program Cmod S7 SRAM with latest .bit (volatile)"
 	@echo "  make synth      Synthesis only"
 	@echo "  make sim        Behavioral sim (XSim); needs a testbench as sim top"
 	@echo "  make sim-all       Run full sniffer TB regression (scripts/sim_all.tcl)"
@@ -72,7 +74,9 @@ help:
 	@echo "Overrides:"
 	@echo "  VIVADO=...          Path to vivado / vivado.bat if not on PATH"
 	@echo "  VIVADO_JOBS=N       Parallel jobs for runs (default $(VIVADO_JOBS))"
-	@echo "  BIT=path/to.bit     Override bitstream for make prog"
+	@echo "  BIT=path/to.bit     Override bitstream for make prog/bin/flash"
+	@echo "  BIN=path/to.bin     Override flash image for make bin/flash"
+	@echo "  FLASH_PART=...      Override QSPI cfgmem part (default mx25l3233f...)"
 	@echo "  ENABLE_SELFSTIM=0|1 Board generic (default 1). 0 = no dummy selfstim"
 	@echo "  SIM_TOP=module      Override sim_1 top module"
 	@echo "  SIM_TIME=10us       Run for a fixed time instead of 'run all'"
@@ -111,6 +115,22 @@ ifeq ($(OS),Windows_NT)
 	set BIT=$(BIT)&& $(VIVADO) -mode batch -source $(SCRIPTS)/prog.tcl -nojournal -nolog
 else
 	BIT="$(BIT)" $(VIVADO) -mode batch -source $(SCRIPTS)/prog.tcl -nojournal -nolog
+endif
+
+# Convert latest (or BIT=) .bit → SPIx4 .bin for onboard QSPI (no board needed).
+bin: check-vivado
+ifeq ($(OS),Windows_NT)
+	set BIT=$(BIT)&& set BIN=$(BIN)&& $(VIVADO) -mode batch -source $(SCRIPTS)/write_bin.tcl -nojournal -nolog
+else
+	BIT="$(BIT)" BIN="$(BIN)" $(VIVADO) -mode batch -source $(SCRIPTS)/write_bin.tcl -nojournal -nolog
+endif
+
+# Indirect-program Cmod S7 Macronix MX25L3233F QSPI so config survives power-cycle.
+flash: check-vivado
+ifeq ($(OS),Windows_NT)
+	set BIT=$(BIT)&& set BIN=$(BIN)&& set FLASH_PART=$(FLASH_PART)&& $(VIVADO) -mode batch -source $(SCRIPTS)/flash.tcl -nojournal -nolog
+else
+	BIT="$(BIT)" BIN="$(BIN)" FLASH_PART="$(FLASH_PART)" $(VIVADO) -mode batch -source $(SCRIPTS)/flash.tcl -nojournal -nolog
 endif
 
 synth: check-vivado

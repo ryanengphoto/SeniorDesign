@@ -173,6 +173,7 @@ static void apply_fpga_port_to_state(uint8_t port, const FpgaPortBlock &b) {
   const bool attached = FPGA_STATUS_ATTACHED(b.status) != 0;
   const bool hid_pending = FPGA_STATUS_HID_PENDING(b.status) != 0;
 
+  // Sticky threat stays until operator restore/clear_fault (even after unplug).
   p.threat_code = threat;
   p.manually_blocked = (threat == THREAT_MANUAL_HOST_KILL);
   set_hex4(p.vid, sizeof(p.vid), fpga_port_vid(b));
@@ -180,9 +181,13 @@ static void apply_fpga_port_to_state(uint8_t port, const FpgaPortBlock &b) {
   set_hex2(p.dev_class, sizeof(p.dev_class), b.dev_class);
   set_hex2(p.int_class, sizeof(p.int_class), b.int_class);
 
-  // Disconnect (no FS/LS J) wins over sticky kill so the GUI can go idle.
+  // Disconnect wins for state. Latched fabric threats beat HID-confirm when
+  // both are asserted (enum can set pending + overflow together).
   if (!attached) {
     p.state = STATE_DISCONNECTED;
+  } else if (killed && threat != THREAT_NO_FAULT &&
+             threat != THREAT_MANUAL_HOST_KILL) {
+    p.state = STATE_QUARANTINED;
   } else if (hid_pending) {
     p.state = STATE_PENDING_HID_CONFIRM;
   } else if (killed) {

@@ -201,19 +201,14 @@ class HubService {
     if (next != _lastMode) {
       _lastMode = next;
     }
-    // Link lost: clear frozen port cards from the last good telemetry.
+    // Link lost: drop sticky live data but keep four idle port cards visible.
     final lower = next.toLowerCase();
     if (lower.contains('error') || lower.contains('reconnect')) {
       if (latestTelemetry != null) {
         latestTelemetry = null;
         _lastSnapshot.clear();
         if (!_telemetryController.isClosed) {
-          _telemetryController.add(
-            TelemetryFrame(
-              timestampMs: DateTime.now().millisecondsSinceEpoch,
-              ports: const [],
-            ),
-          );
+          _telemetryController.add(TelemetryFrame.idleDisconnected());
         }
       }
     }

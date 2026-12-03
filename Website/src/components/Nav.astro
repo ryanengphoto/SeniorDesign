@@ -2,10 +2,7 @@
 const base = import.meta.env.BASE_URL;
 
 const links = [
-  { href: `${base}#overview`, label: "Overview", match: "home" },
-  { href: `${base}#security`, label: "Security", match: "home" },
-  // Hidden until diagrams are ready:
-  // { href: `${base}#architecture`, label: "Architecture", match: "home" },
+  { href: base, label: "Home", match: "home" },
   { href: `${base}documents/`, label: "Documents", match: "documents" },
   { href: `${base}team/`, label: "Team", match: "team" },
   { href: `${base}faculty/`, label: "Faculty", match: "faculty" },
@@ -22,7 +19,7 @@ const onHome = !onTeam && !onFaculty && !onDocuments;
   class="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-bg/80 backdrop-blur-md"
 >
   <div
-    class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4"
+    class="mx-auto flex max-w-6xl items-center justify-between px-6 py-2.5"
   >
     <a
       href={base}

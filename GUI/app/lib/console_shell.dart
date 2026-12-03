@@ -8,6 +8,7 @@ import 'database_page.dart';
 import 'hub_service.dart';
 import 'protocol.dart';
 import 'theme.dart';
+import 'usb_names.dart';
 import 'widgets/connection_banner.dart';
 import 'widgets/keyboard_confirm_dialog.dart';
 
@@ -67,11 +68,24 @@ class _ConsoleShellState extends State<ConsoleShell> {
     });
   }
 
+  /// Fabric asserts HID-pending from attach, before device-desc VID/PID land.
+  /// Wait so the demo popup is not stuck on 0x0000/0x0000.
+  bool _hidConfirmIdentityReady(PortStatus port) {
+    if (!UsbNames.isZeroOrEmpty(port.vid)) {
+      return true;
+    }
+    return UsbClass.isHid(port.intClass);
+  }
+
   void _checkPendingHidConfirm(TelemetryFrame frame) {
     final currentPending = <int>{};
-    for (final p in frame.ports) {
+    for (final p in frame.normalizedPorts()) {
       if (p.state == PortState.pendingHidConfirm) {
         currentPending.add(p.port);
+        if (!_hidConfirmIdentityReady(p)) {
+          // Keep waiting; do not mark prompted yet.
+          continue;
+        }
         if (!_promptedPendingPorts.contains(p.port)) {
           _promptedPendingPorts.add(p.port);
           _showKeyboardConfirmDialog(p);

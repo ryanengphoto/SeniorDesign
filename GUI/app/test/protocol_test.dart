@@ -73,6 +73,23 @@ void main() {
       expect(TelemetryFrame.tryParseLine('not-json\n'), isNull);
       expect(TelemetryFrame.tryParseLine('[1,2,3]'), isNull);
     });
+
+    test('normalizedPorts always yields four slots 0..3', () {
+      final short = TelemetryFrame.fromJson(
+        jsonDecode(fixture) as Map<String, dynamic>,
+      );
+      final ports = short.normalizedPorts();
+      expect(ports, hasLength(kHubPortCount));
+      expect(ports.map((p) => p.port), [0, 1, 2, 3]);
+      expect(ports[0].state, PortState.authorized);
+      expect(ports[1].state, PortState.quarantined);
+      expect(ports[2].state, PortState.disconnected);
+      expect(ports[3].vid, '0x0000');
+
+      final empty = TelemetryFrame.idleDisconnected(timestampMs: 1);
+      expect(empty.ports, hasLength(4));
+      expect(empty.normalizedPorts().every((p) => p.threatCode == 0), isTrue);
+    });
   });
 
   group('HostCommand', () {

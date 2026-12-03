@@ -3,7 +3,7 @@
 Paste the block below into whatever agent can see your past chats (Cursor, Gemini, ChatGPT, etc.).  
 Send the resulting markdown table to Rye. Rye pastes it into `teammate_inbox.md` and merges into the appendix.
 
-No Person column. Every row must name the **model**, not just the app.
+Every row must name the **model**, not just the app. Include a **User** column with your first name.
 
 ---
 
@@ -17,11 +17,11 @@ Goal: produce a markdown table of MY AI-assisted work on this project only,
 using my past chats / history that you can access, plus anything I paste below.
 
 Columns (exact headers, pipe table):
-| Date | Tool / Model Version | Area | Prompt Summary | Output Usage & Verification |
+| Date | User | Tool / Model Version | Area | Prompt Summary | Output Usage & Verification |
 
 Rules:
 1. Only include work I actually did with AI on this project.
-2. Do NOT include a Person / user / author column.
+2. User column: my first name on every row (e.g. Kyle, Victor).
 3. Tool / Model Version MUST name the model, not only the product. Examples:
    - "Cursor Auto (Composer)"
    - "Cursor (Claude Sonnet 4.5)" if that model was selected

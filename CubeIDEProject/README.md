@@ -13,12 +13,14 @@
 | --- | --- |
 | Ports 0–3 telemetry | **LIVE** SPI from Cmod FPGA (~200 ms), JSON-only UART |
 | Host commands | **LIVE** SPI: `isolate_port`, `restore_port`, `clear_fault`, `confirm_hid` (policy bits preserved) |
+| Sticky threats | Kill/threat nibble stays after unplug until operator **Restore** / `clear_fault` (operator ack). While the device is still attached, suspicious-enum (`0x4`) re-arms after clear by fabric design. |
+| State priority | Latched threat `1`–`6` → `QUARANTINED` before HID-pending → `PENDING_HID_CONFIRM` (avoids Confirm flashing over overflow) |
 | Boot policy | Writes `HID_CONFIRM` on all four ports (same as PlatformIO) |
 | Power sensors | Not present (no `vbus_mv` / `current_ma` fields) |
 | Dummy seeded VIDs | Removed — idle ports should show disconnected / zeros until FPGA attach |
 | UART RX | Polled only (USART1 IRQ off — USB couple must not preempt TX) |
 | UART TX | Fire-and-forget polled TX; 768B JSON (`uart_bm6`); RX ring filled during TX (confirm not dropped) |
-| HID re-arm | If FPGA shows HID AUTHORIZED without MCU confirm, pulse isolate to re-arm pending |
+| HID re-arm | If FPGA shows HID live without MCU confirm, pulse isolate then `clear_fault` to re-arm pending (isolate alone latches `0x7` / MANUAL_BLOCKED) |
 | Alive LED | LD2 pulses ~30 ms every 200 ms poll (can blink even if TX wedged) |
 | SPI fail-fast | 5 ms xfer timeout; abort rest of poll, still emit UART JSON |
 

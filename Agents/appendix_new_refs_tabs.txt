@@ -1,0 +1,14 @@
+[74]	Google Gemini, "Desktop GUI tooling discussion." Accessed: Nov. 30, 2026. [Online]. Available: https://share.gemini.google/sMQYyO03jnVX
+[75]	Raspberry Pi Ltd, "RP2040 Datasheet," Raspberry Pi Ltd, Datasheet, 2026. Accessed: Nov. 30, 2026. [Online]. Available: https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
+[76]	IPC, IPC-2221B Generic Standard on Printed Board Design. Bannockburn, IL, USA: IPC. [Online]. Available: https://www.ipc.org/TOC/IPC-2221B.pdf
+[77]	tinyfpga, "tinyfpga/TinyFPGA-Bootloader: An open source USB bootloader for FPGAs," GitHub. Accessed: Nov. 30, 2026. [Online]. Available: https://github.com/tinyfpga/TinyFPGA-Bootloader
+[78]	USB Implementers Forum, "USB Vendor ID List," May 2020. Accessed: Nov. 30, 2026. [Online]. Available: https://usb.org/sites/default/files/vendor_ids051920_0.pdf
+[79]	STMicroelectronics, "STM32F401CC." Accessed: Nov. 30, 2026. [Online]. Available: https://www.st.com/en/microcontrollers-microprocessors/stm32f401cc.html
+[80]	STMicroelectronics, "STM32F103C8." Accessed: Nov. 30, 2026. [Online]. Available: https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html
+[81]	Espressif Systems, "ESP32-WROOM-32E / ESP32-WROOM-32UE Datasheet," Espressif Systems, 2023. Accessed: Nov. 30, 2026. [Online]. Available: https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf
+[82]	Taiwan Semiconductor, "TS1117B 1A Low Dropout Positive Voltage Regulator." Accessed: Nov. 30, 2026. [Online]. Available: https://www.taiwansemi.com/products/datasheet/TS1117B_C15.pdf
+[83]	Texas Instruments, "TPS54531 5-A, 28-V Input, Step-Down SWIFT Converter," Texas Instruments Datasheet, Dec. 2015. [Online]. Available: https://www.ti.com/lit/ds/symlink/tps54531.pdf
+[84]	Amphenol FCI, "87520-0010BLF USB Type A Receptacle," Digi-Key. Accessed: Nov. 30, 2026. [Online]. Available: https://www.digikey.com/en/products/detail/amphenol-cs-fci/87520-0010BLF/1176209
+[85]	Microchip Technology Inc., "MCP2221A," Microchip Technology Inc. [Online]. Available: https://ww1.microchip.com/downloads/en/DeviceDoc/20005565C.pdf
+[86]	Silicon Laboratories, "CP2102N Data Sheet: USBXpress USB to UART Bridge IC," Silicon Labs. Accessed: Nov. 30, 2026. [Online]. Available: https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf
+[87]	STMicroelectronics, "STM32F411xC/E Arm Cortex-M4 32b MCU+FPU datasheet," STMicroelectronics. Accessed: Nov. 30, 2026. [Online]. Available: https://www.st.com/resource/en/datasheet/stm32f411re.pdf

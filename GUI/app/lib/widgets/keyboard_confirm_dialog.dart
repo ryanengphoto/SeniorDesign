@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../protocol.dart';
 import '../theme.dart';
+import '../usb_names.dart';
 
 /// Modal dialog when an HID-class device is pending operator confirm.
 ///
@@ -123,6 +124,17 @@ class KeyboardConfirmDialog extends StatelessWidget {
                 height: 1.45,
               ),
             ),
+            if (UsbNames.lookup(port.vid, port.pid) case final name?) ...[
+              const SizedBox(height: 10),
+              Text(
+                name,
+                style: GoogleFonts.ibmPlexSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: HubColors.text,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Container(
               width: double.infinity,

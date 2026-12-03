@@ -91,7 +91,22 @@ Possible on the same PC if Vivado sees the Digilent cable:
 3. Operator watches LEDs / presses buttons per procedure above.
 4. Optional: arm ILA, wait for trigger, export probe data for the agent to check.
 
-Batch program: `make prog` (`scripts/prog.tcl`). Optional later: `DEBUG_ILA=1` debug bitstream. Regression: `make sim-all` (see above).
+Batch program (volatile SRAM): `make prog` (`scripts/prog.tcl`).
+
+### Persistent QSPI flash (survives power-cycle)
+
+Cmod S7 boots from onboard **Macronix MX25L3233F** (Master SPI ×4; already set in `cmod_s7_bringup.xdc`). Close Vivado Hardware Manager GUI first.
+
+```bat
+cd FPGA
+make build ENABLE_SELFSTIM=0
+make bin
+make flash
+```
+
+Then unplug/replug the Cmod USB. `make bin` writes `senior_design.runs/impl_1/main_wrapper.bin` from the `.bit` (no board needed). `make flash` indirect-programs QSPI over JTAG. Override part with `FLASH_PART=...` if Vivado lists a different Macronix alias.
+
+Optional later: `DEBUG_ILA=1` debug bitstream. Regression: `make sim-all` (see above).
 
 **Limits:** Agent cannot usefully “watch” the GUI waveform live; batch ILA dump + file check is the automation path. Board must be connected to **this** machine’s USB.
 

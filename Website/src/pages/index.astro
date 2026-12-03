@@ -4,81 +4,74 @@ import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 
-// Block diagrams — kept for later; not shown on the public site yet.
-/*
 import pcbDiagram from "../../../Docs/BlockDiagrams/Rendered/pcb_bd_1.jpg";
 import fabricDiagram from "../../../Docs/BlockDiagrams/Rendered/fabric_bd.jpg";
 import softwareDiagram from "../../../Docs/BlockDiagrams/Rendered/software.jpg";
-*/
 
 const securityFeatures = [
   {
-    title: "USB Killer protection",
+    title: "Electrical protection",
     description:
-      "Overvoltage and overcurrent protection with sub-microsecond response to 240V+ surges.",
+      "Per-port analog frontend with ESD/TVS and TBU-class protection against USB Killer–style ~240 V surges and overcurrent faults.",
     tag: "Basic",
   },
   {
-    title: "BadUSB mitigation",
+    title: "HID confirmation",
     description:
-      "Detects devices emulating keyboards or network adapters to block malware delivery paths.",
+      "When a device presents as HID, the port stays quarantined until an operator confirms it. Descriptors and interface classes are inspected in the FPGA.",
     tag: "Basic",
   },
   {
-    title: "Input isolation",
+    title: "Port isolation",
     description:
-      "Each USB port can be electrically isolated from the host and from other ports independently.",
+      "A faulted or untrusted port can be cut from data and 5 V power while the other ports keep working.",
     tag: "Basic",
   },
   {
-    title: "HID injection defense",
+    title: "Keystroke injection filter",
     description:
-      "FPGA monitors keyboard input rates to flag automated HID injection attacks.",
+      "After HID approval, the FPGA checks key-down timing and a short post-enumeration cooldown to catch automated injection bursts.",
     tag: "Advanced",
   },
   {
-    title: "Per-port power control",
+    title: "Suspicious enumeration",
     description:
-      "MCU and FPGA can switch off individual 5V rails for compromised or suspicious devices.",
-    tag: "Basic",
-  },
-  {
-    title: "ESD protection",
-    description:
-      "Every input includes basic electrostatic discharge protection on data and power lines.",
-    tag: "Basic",
+      "Odd descriptor patterns—such as composite HID+storage or rapid re-enumeration—can trigger a port kill with a recorded threat detail.",
+    tag: "Advanced",
   },
 ];
 
 const specs = [
-  "4-to-1 USB 2.0 hub with independent downstream ports",
-  "5V delivery per port from host, with optional external power",
-  "240V surge withstand (500V advanced target)",
-  "Isolation without disabling unaffected ports",
-  "MCU data monitoring output for analysis and logging",
+  "Four downstream USB 2.0 Full-Speed / Low-Speed ports, one upstream host link",
+  "Per-port 5 V delivery, with auxiliary barrel-jack power for a 10 W port budget",
+  "Analog frontend for USB Killer–class surge and ESD protection",
+  "Independent port kill (data + power) without dropping the rest of the hub",
+  "Host operator console for status, HID confirm, isolate/restore, and event logs",
 ];
 
-/*
 const diagrams = [
   {
     image: pcbDiagram,
-    title: "Board architecture",
-    caption: "Carrier PCB — ports, protection, hub, FPGA, and MCU paths",
+    title: "Hardware",
+    caption: "Main PCB — ports, analog protection, hub IC, FPGA, and MCU",
   },
   {
     image: fabricDiagram,
-    title: "FPGA fabric",
-    caption: "Inspection and isolation logic in the security fabric",
+    title: "FPGA",
+    caption: "Parallel sniffers, status registers, SPI, and kill outputs",
   },
   {
     image: softwareDiagram,
-    title: "Software stack",
-    caption: "MCU management plane and host-side operator software",
+    title: "Software",
+    caption: "MCU firmware loop and host operator console",
   },
 ];
-*/
 
 const base = import.meta.env.BASE_URL;
+const demoVideoId = "BccnFK4jjdM";
+const demoWatchUrl = `https://www.youtube.com/watch?v=${demoVideoId}`;
+const demoEmbedUrl = `https://www.youtube.com/embed/${demoVideoId}`;
+const finalPdfHref = `${base}docs/final-report.pdf`;
 ---
 
 <Base title="USB Peripheral Interface Security System">
@@ -86,69 +79,78 @@ const base = import.meta.env.BASE_URL;
   <main>
     <Hero />
 
-    <section id="overview" class="mx-auto max-w-6xl px-6 py-24">
+    <section id="overview" class="mx-auto max-w-6xl px-6 py-10">
       <div data-animate="fade-up">
         <p class="font-mono text-sm tracking-widest text-accent uppercase">
           Overview
         </p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          One hub. Four ports. Zero trust.
-        </h2>
-        <p class="mt-4 max-w-3xl text-lg text-muted">
-          USB devices are a common attack vector. This project combines custom PCB
-          design, FPGA logic, and MCU firmware to deliver hub functionality with
-          hardware-enforced security boundaries between ports.
+        <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted">
+          The hub combines a custom carrier board, an FPGA that sniffs USB traffic in
+          parallel with the hub IC, an MCU management plane, and a host operator
+          console. It is built against real USB attack products such as the{" "}
+          <a
+            href="https://hak5.org/products/usb-rubber-ducky"
+            class="text-accent underline-offset-2 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer">USB Rubber Ducky</a
+          >{" "}
+          (HID keystroke injection) and{" "}
+          <a
+            href="https://usbkill.com/"
+            class="text-accent underline-offset-2 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer">USB Kill</a
+          >{" "}
+          (destructive overvoltage). Operators can confirm HID devices, isolate a
+          bad port, and review what the fabric reported.
         </p>
       </div>
 
       <ul
         data-animate="stagger"
-        class="mt-12 grid gap-4 sm:grid-cols-2"
+        class="mt-6 grid gap-3 sm:grid-cols-2"
       >
         {
           specs.map((spec) => (
             <li
               data-stagger-item
-              class="flex items-start gap-3 rounded-xl border border-border bg-surface p-5"
+              class="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3"
             >
               <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
-              <span class="text-muted">{spec}</span>
+              <span class="text-sm text-muted">{spec}</span>
             </li>
           ))
         }
       </ul>
     </section>
 
-    <section id="security" class="border-y border-border bg-surface/50 py-24">
+    <section id="security" class="border-y border-border bg-surface/50 py-10">
       <div class="mx-auto max-w-6xl px-6">
         <div data-animate="fade-up">
           <p class="font-mono text-sm tracking-widest text-accent uppercase">
             Security
           </p>
-          <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Defense in depth
-          </h2>
-          <p class="mt-4 max-w-2xl text-muted">
-            Protection spans physical surge handling, port isolation, and
-            firmware-level threat detection.
+          <p class="mt-3 max-w-2xl text-sm text-muted">
+            Analog protection on the board, FPGA inspection on the wire, and
+            operator control from the host console.
           </p>
         </div>
 
         <div
           data-animate="stagger"
-          class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
         >
           {
             securityFeatures.map(({ title, description, tag }) => (
               <article
                 data-stagger-item
-                class="group rounded-xl border border-border bg-surface p-6 transition-colors hover:border-accent/30"
+                class="group rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent/30"
               >
                 <span class="font-mono text-xs tracking-wide text-accent uppercase">
                   {tag}
                 </span>
-                <h3 class="mt-2 text-lg font-semibold">{title}</h3>
-                <p class="mt-2 text-sm leading-relaxed text-muted">
+                <h3 class="mt-1.5 text-base font-semibold">{title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">
                   {description}
                 </p>
               </article>
@@ -158,39 +160,39 @@ const base = import.meta.env.BASE_URL;
       </div>
     </section>
 
-    {/* Architecture / block diagrams — hidden for now (restore when ready)
-    <section id="architecture" class="mx-auto max-w-6xl px-6 py-24">
+    <section id="architecture" class="mx-auto max-w-6xl px-6 py-10">
       <div data-animate="fade-up">
         <p class="font-mono text-sm tracking-widest text-accent uppercase">
           Architecture
         </p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          System block diagrams
-        </h2>
-        <p class="mt-4 max-w-2xl text-muted">
-          Host, hub controller, FPGA, and MCU work together to monitor, isolate,
-          and cut power to individual USB inputs.
+        <p class="mt-3 max-w-2xl text-sm text-muted">
+          Hardware, FPGA, and software block diagrams from the project presentation.
         </p>
       </div>
 
-      <div class="mt-12 space-y-10">
+      <div
+        data-animate="stagger"
+        class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {
           diagrams.map(({ image, title, caption }) => (
             <figure
-              data-animate="scale-in"
-              class="overflow-hidden rounded-2xl border border-border bg-surface-raised p-2"
+              data-stagger-item
+              class="overflow-hidden rounded-xl border border-border bg-surface-raised p-2"
             >
-              <img
-                src={image.src}
-                width={image.width}
-                height={image.height}
-                alt={caption}
-                class="w-full rounded-xl"
-                loading="lazy"
-              />
-              <figcaption class="px-4 py-3 text-center text-sm text-muted">
+              <a href={image.src} target="_blank" rel="noopener noreferrer">
+                <img
+                  src={image.src}
+                  width={image.width}
+                  height={image.height}
+                  alt={caption}
+                  class="mx-auto h-auto max-h-40 w-full rounded-lg bg-white object-contain"
+                  loading="lazy"
+                />
+              </a>
+              <figcaption class="px-2 py-2 text-center text-xs text-muted">
                 <span class="font-medium text-text">{title}</span>
-                <span class="mx-2 text-border">·</span>
+                <span class="mx-1.5 text-border">·</span>
                 {caption}
               </figcaption>
             </figure>
@@ -198,68 +200,158 @@ const base = import.meta.env.BASE_URL;
         }
       </div>
     </section>
-    */}
 
-    <section id="documents" class="border-t border-border bg-surface/50 py-24">
+    <section id="documents" class="border-t border-border bg-surface/50 py-10">
       <div class="mx-auto max-w-6xl px-6">
         <div data-animate="fade-up">
           <p class="font-mono text-sm tracking-widest text-accent uppercase">
             Documents
           </p>
-          <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Project materials
-          </h2>
-          <p class="mt-4 max-w-2xl text-muted">
+          <p class="mt-3 max-w-2xl text-sm text-muted">
             Course deliverables for Group 19 — USB Peripheral Interface Security
             System.
           </p>
         </div>
 
-        <div class="mt-12 grid gap-6">
-          <a
+        <div class="mt-6 grid gap-4">
+          <p
             data-animate="fade-up"
-            href={`${base}documents/`}
-            class="flex flex-col gap-3 rounded-xl border-2 border-accent/50 bg-surface p-6 transition-colors hover:border-accent sm:flex-row sm:items-center sm:justify-between"
+            class="font-mono text-xs tracking-widest text-accent uppercase"
           >
-            <div>
+            Due today
+          </p>
+
+          <article
+            id="mini-demo"
+            data-animate="fade-up"
+            class="scroll-mt-28 overflow-hidden rounded-xl border-2 border-accent/50 bg-surface"
+          >
+            <div class="p-4 sm:p-5">
               <p class="font-mono text-xs tracking-widest text-accent uppercase">
                 Featured
               </p>
-              <h3 class="mt-2 text-lg font-semibold">
-                Midterm Milestone Report
-              </h3>
+              <h3 class="mt-1 text-base font-semibold">Mini Demo Video</h3>
               <p class="mt-1 text-sm leading-relaxed text-muted">
-                Midterm milestone (SD1) — view on site or download the PDF.
+                Mini demonstration assignment — short walkthrough of the current
+                system demo.
+              </p>
+              <a
+                href={demoWatchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+              >
+                Open on YouTube &rarr;
+              </a>
+            </div>
+            <div class="border-t border-border bg-bg px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+              <div class="relative aspect-video w-full overflow-hidden rounded-lg">
+                <iframe
+                  src={demoEmbedUrl}
+                  title="Mini Demo Video — USB Peripheral Interface Security System"
+                  class="absolute inset-0 h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            </div>
+          </article>
+
+          <article
+            id="final-report"
+            data-animate="fade-up"
+            class="scroll-mt-28 overflow-hidden rounded-xl border-2 border-accent/50 bg-surface"
+          >
+            <div class="p-4 sm:p-5">
+              <p class="font-mono text-xs tracking-widest text-accent uppercase">
+                Featured
+              </p>
+              <h3 class="mt-1 text-base font-semibold">Final Design Report</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">
+                SD1 final design report — uploaded December 3, 2026.
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={finalPdfHref}
+                  download="grp_19_final_report.pdf"
+                  class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-transform hover:scale-[1.02]"
+                >
+                  Download PDF
+                </a>
+                <a
+                  href={finalPdfHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+                >
+                  Fullscreen / new tab
+                </a>
+                <a
+                  href={`${base}documents/final/`}
+                  class="rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent transition-colors hover:border-accent/50"
+                >
+                  Dedicated page &rarr;
+                </a>
+              </div>
+            </div>
+            <div class="border-t border-border bg-bg px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+              <div class="overflow-hidden rounded-lg border border-border">
+                <iframe
+                  src={`${finalPdfHref}#view=FitH`}
+                  title="Final Design Report PDF"
+                  class="h-[min(70vh,800px)] w-full bg-bg"
+                />
+              </div>
+              <p class="mt-2 text-center text-xs text-muted">
+                If the preview does not load, use Download PDF or Fullscreen /
+                new tab.
+              </p>
+            </div>
+          </article>
+
+          <div data-animate="fade-up" class="pt-2">
+            <p class="text-sm font-semibold uppercase tracking-wide text-muted">
+              Previous
+            </p>
+          </div>
+
+          <a
+            data-animate="fade-up"
+            href={`${base}documents/midterm/`}
+            class="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <h4 class="text-base font-semibold">Midterm Milestone Report</h4>
+              <p class="mt-1 text-sm leading-relaxed text-muted">
+                Midterm milestone (SD1) — uploaded November 13, 2026.
               </p>
             </div>
             <span
-              class="shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg"
+              class="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent"
             >
               View document &rarr;
             </span>
           </a>
 
-          <div data-animate="fade-up">
-            <h3 class="text-sm font-semibold uppercase tracking-wide text-muted">
-              Other
-            </h3>
-            <a
-              href={`${base}documents/divide-and-conquer/`}
-              class="mt-3 flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+          <a
+            data-animate="fade-up"
+            href={`${base}documents/divide-and-conquer/`}
+            class="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <h4 class="text-base font-semibold">Divide and Conquer Assignment</h4>
+              <p class="mt-1 text-sm leading-relaxed text-muted">
+                Project proposal (SD1) — uploaded October 15, 2026.
+              </p>
+            </div>
+            <span
+              class="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent"
             >
-              <div>
-                <h4 class="font-semibold">Divide and Conquer Assignment</h4>
-                <p class="mt-1 text-sm leading-relaxed text-muted">
-                  Project proposal (SD1) — view on site or download the PDF.
-                </p>
-              </div>
-              <span
-                class="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-accent"
-              >
-                View document &rarr;
-              </span>
-            </a>
-          </div>
+              View document &rarr;
+            </span>
+          </a>
         </div>
       </div>
     </section>

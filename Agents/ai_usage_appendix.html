@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang=en>
 <head>
-  <meta charset="utf-8" />
+  <meta charset=utf-8 />
   <title>Appendix G - AI Usage Log</title>
   <style>
     @page { size: letter landscape; margin: 0.5in; }
@@ -11,31 +11,35 @@
     table { border-collapse: collapse; width: 100%; table-layout: fixed; }
     th, td { border: 1px solid #000; padding: 2px 4px; vertical-align: top; text-align: left; font-size: 8.5pt; }
     th { background: #e7e6e6; font-weight: bold; }
-    col.c-date { width: 11%; }
+    col.c-date { width: 10%; }
+    col.c-user { width: 6%; }
     col.c-tool { width: 14%; }
-    col.c-area { width: 11%; }
-    col.c-prompt { width: 32%; }
-    col.c-usage { width: 32%; }
+    col.c-area { width: 10%; }
+    col.c-prompt { width: 30%; }
+    col.c-usage { width: 30%; }
   </style>
 </head>
 <body>
   <h1>Appendix G: AI Usage Log</h1>
-  <p class="note">
-    Group 19. Tool/Model names required. No Person column.
-    Cursor agent rows: Cursor Auto (Composer). Gemini rows use the recorded Flash versions.
-    Word: landscape, then Copy table (or File &gt; Open this HTML).
+  <p class=note>
+    Group 19 complete log (Ryan, Kyle, Lukas, Victor). Tool/Model names required.
+    Cursor agent rows: Cursor Auto (Composer) unless a specific model is named. Gemini and Claude versions as recorded.
+    ChatGPT rows list the model string from each teammate export.
+    Word: set page to landscape, open this HTML or copy the table.
   </p>
   <table>
     <colgroup>
-      <col class="c-date" />
-      <col class="c-tool" />
-      <col class="c-area" />
-      <col class="c-prompt" />
-      <col class="c-usage" />
+      <col class=c-date />
+      <col class=c-user />
+      <col class=c-tool />
+      <col class=c-area />
+      <col class=c-prompt />
+      <col class=c-usage />
     </colgroup>
     <thead>
       <tr>
         <th>Date</th>
+        <th>User</th>
         <th>Tool / Model Version</th>
         <th>Area</th>
         <th>Prompt Summary</th>
@@ -45,27 +49,63 @@
     <tbody>
       <tr>
         <td>08-25-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.5 Flash</td>
         <td>Research / Scoping</td>
         <td>Brainstorm UCF Senior Design capstone concepts; evaluate Edge-AI Zynq voice controller vs. hardware security gateway; outline team role division.</td>
         <td>Explored initial project feasibility and team workload distribution before pivoting to the 4-to-1 USB Hub Security Gateway architecture.</td>
       </tr>
       <tr>
+        <td>09-01-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>MCU Design / Planning</td>
+        <td>Explore MCU responsibilities, development tools, communication interfaces, and initial firmware development tasks.</td>
+        <td>Used guidance to plan MCU development and identify the required interfaces between the MCU, FPGA, and host computer.</td>
+      </tr>
+      <tr>
         <td>09-05-2026 to 09-12-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.5 Flash</td>
         <td>Architecture / Threat Model</td>
         <td>Analyze BadUSB and HID keystroke-injection attack vectors; compare passive 48 MHz differential line tapping vs. inline FPGA packet buffering.</td>
         <td>Validated passive sniffing tap architecture to eliminate inline serialization latency while detecting malicious HID descriptors in real time.</td>
       </tr>
       <tr>
-        <td>09-10-2026</td>
-        <td>Cursor Auto (Composer)</td>
-        <td>FPGA</td>
-        <td>Initialize FPGA source directory with standard file headers and clk/rst module skeletons only.</td>
-        <td>Created skeleton RTL files under FPGA/ for later module development.</td>
+        <td>09-05-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>Architecture</td>
+        <td>Compared an inline USB gateway against an out-of-band monitoring architecture. Explored FPGA monitoring, USB traffic isolation, and independent port power control.</td>
+        <td>Used as architectural guidance favoring a monitoring and hardware-isolation approach to avoid USB timing issues. Design direction, not experimentally verified.</td>
+      </tr>
+      <tr>
+        <td>09-05-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>Project Planning</td>
+        <td>Requested proposed engineering responsibilities and validation requirements for the USB Security Gateway team.</td>
+        <td>Used as planning guidance for dividing FPGA, PCB, and embedded software responsibilities and identifying system validation scenarios.</td>
+      </tr>
+      <tr>
+        <td>09-07-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>Architecture</td>
+        <td>Investigated how to implement USB security monitoring without requiring the FPGA to retransmit USB packets.</td>
+        <td>Informed the proposed conventional USB hub, FPGA monitoring, and hardware power-isolation architecture. Advice-only.</td>
       </tr>
       <tr>
         <td>09-10-2026</td>
+        <td>Ryan</td>
+        <td>Cursor Auto (Composer)</td>
+        <td>Docs</td>
+        <td>Refresh board, fabric, and firmware markdown documentation from d_c_txt.md for repository context.</td>
+        <td>Updated area documentation and agent pointers so sessions stay aligned with project constraints.</td>
+      </tr>
+      <tr>
+        <td>09-10-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
         <td>Generate Vivado .gitignore, document Vivado 2017.4 to 2018.2 migration notes, and build Makefile CLI targets for simulation, synthesis, and PATH smoke tests.</td>
@@ -73,13 +113,23 @@
       </tr>
       <tr>
         <td>09-10-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
-        <td>Docs</td>
-        <td>Refresh board, fabric, and firmware markdown documentation from d_c_txt.md for repository context.</td>
-        <td>Updated area documentation and agent pointers so sessions stay aligned with project constraints.</td>
+        <td>FPGA</td>
+        <td>Initialize FPGA source directory with standard file headers and clk/rst module skeletons only.</td>
+        <td>Created skeleton RTL files under FPGA/ for later module development.</td>
+      </tr>
+      <tr>
+        <td>09-10-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>PCB</td>
+        <td>Investigated the TS3USB221ERSE USB analog switch, its capabilities, and its potential role in USB data-line isolation.</td>
+        <td>Used to understand the distinction between data switching, USB hub functionality, and power switching when evaluating the PCB architecture. Advice-only.</td>
       </tr>
       <tr>
         <td>09-11-2026 to 09-15-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
         <td>Create initial dummy USB sniffer testbench with automated pass/fail messages and headless console logging for Makefile targets.</td>
@@ -87,6 +137,7 @@
       </tr>
       <tr>
         <td>09-15-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
         <td>Review top-level module I/O plan, simplify wrapper clock/reset routing, and remove unused interrupt (IRQ) lines.</td>
@@ -94,6 +145,7 @@
       </tr>
       <tr>
         <td>09-15-2026 to 09-22-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.5 / 3.8 Flash</td>
         <td>Hardware / IC Selection</td>
         <td>Compare high-speed USB 2.0 analog switch ICs (e.g., TI TS3USB221) and USB hub controllers (TUSB2046I); verify crystal clocking and FPGA vs. discrete IC PCB feasibility.</td>
@@ -101,6 +153,7 @@
       </tr>
       <tr>
         <td>09-20-2026 to 09-28-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.5 / 3.8 Flash</td>
         <td>GUI</td>
         <td>Compare cross-platform desktop GUI frameworks (Flutter, Electron, PySide6) for real-time USB serial telemetry monitoring and binary packaging.</td>
@@ -108,20 +161,87 @@
       </tr>
       <tr>
         <td>09-25-2026 to 09-30-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.8 Flash</td>
         <td>Firmware</td>
         <td>Compare bare-metal STM32 firmware workflows (Makefile/CLI vs. STM32CubeIDE) for deterministic builds and register-level SPI control.</td>
         <td>Informed decision to prototype SPI bring-up in PlatformIO before porting to production STM32CubeIDE.</td>
       </tr>
       <tr>
+        <td>09-30-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>Architecture</td>
+        <td>Evaluated USB Full-Speed versus High-Speed requirements and the feasibility of FPGA-based USB monitoring using a Spartan-7.</td>
+        <td>Informed the decision to target USB 2.0 Full-Speed as the baseline and use a dedicated hub controller with an FPGA security monitor. Advice-only.</td>
+      </tr>
+      <tr>
+        <td>10-01-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Report</td>
+        <td>User asked Claude for help organizing which hardware topics go in which report chapter and outlining the Hardware Design subsections.</td>
+        <td>User used Claude&amp;#x27;s suggested outline as a starting point for their own chapter plan and writing split. Advice only.</td>
+      </tr>
+      <tr>
+        <td>10-06-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Research</td>
+        <td>User asked Claude to review their initial parts list (ESD122, ESD441, TBU, GDT, PPTC, switches) against the senior design PCB rules.</td>
+        <td>User chose CDSOD323-T05LC TVS and MF-NSMF075-2 PPTC over parts below 0603 and checked packages against datasheets.</td>
+      </tr>
+      <tr>
+        <td>10-06-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>PCB</td>
+        <td>Evaluated ESD122DMXR and ESD441DPLR protection devices alongside the proposed Bourns transient-protection components for protection against USB Killer attacks.</td>
+        <td>Used as component-selection and protection-coordination guidance. No destructive transient testing or hardware verification established in the chat history.</td>
+      </tr>
+      <tr>
+        <td>10-06-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>PCB</td>
+        <td>Evaluated the proposed USB data-line tapping architecture, including connecting the FPGA in parallel with the USB hub and providing a means to isolate suspicious devices.</td>
+        <td>Used to refine the proposed TS3USB221E switching arrangement and distinguish monitoring, data isolation, and power disconnection responsibilities. Design advice, not hardware verified.</td>
+      </tr>
+      <tr>
+        <td>10-06-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>PCB</td>
+        <td>Evaluated whether a development board for the CY7C65632 HX2VL USB hub controller would provide meaningful testing benefits.</td>
+        <td>Used as guidance when considering development hardware for evaluating the USB hub controller. No purchase or test result established.</td>
+      </tr>
+      <tr>
+        <td>10-06-2026</td>
+        <td>Victor</td>
+        <td>ChatGPT (model version unverified)</td>
+        <td>PCB</td>
+        <td>Investigated the TPS2044 family of power-distribution switches and compared available variants for independent downstream USB port power control.</td>
+        <td>Used to evaluate the TPS2044 as a candidate for FPGA-controlled per-port power isolation. Advice-only.</td>
+      </tr>
+      <tr>
         <td>10-10-2026 to 10-20-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.8 Flash</td>
         <td>System Protocols</td>
         <td>Design SPI register polling between Cmod S7 FPGA and STM32F411 MCU, quarantine PIN authentication flow, and UART JSON telemetry framing.</td>
         <td>Defined packet structures and state-machine handshakes documented in system specs and checked in hardware testing.</td>
       </tr>
       <tr>
+        <td>10-15-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Research</td>
+        <td>User asked Claude about current-sense ICs (INA4181) for monitoring each port&amp;#x27;s data lines.</td>
+        <td>User dropped continuous sensing in favor of a simple fault flag. Design decision only.</td>
+      </tr>
+      <tr>
         <td>10-15-2026 to 10-20-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>GUI</td>
         <td>Debug list_com_ports.ps1 PowerShell parsing errors and refine Windows serial port enumeration helper scripts.</td>
@@ -129,6 +249,7 @@
       </tr>
       <tr>
         <td>10-21-2026 to 10-27-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>GUI</td>
         <td>Explain the desktop console event loop, UART packet ingestion, widget state updates, and startup initialization chain.</td>
@@ -136,6 +257,7 @@
       </tr>
       <tr>
         <td>10-22-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>GUI</td>
         <td>Locate the portable Flutter Windows .exe build output and diagnose why the release build defaulted to mock telemetry mode.</td>
@@ -143,13 +265,31 @@
       </tr>
       <tr>
         <td>10-29-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.8 Flash</td>
         <td>Specs / Documentation</td>
         <td>Cross-check quantitative engineering specification tables (shutoff latency, quarantine HID packet limits, max keystroke rate, PCB dimensions) and risk analysis matrices.</td>
         <td>Checked internal consistency across hardware, FPGA, and firmware specification tables in the engineering report.</td>
       </tr>
       <tr>
+        <td>11-01-2026 to 11-02-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>PCB</td>
+        <td>User asked Claude for feedback on a USB Killer fault detector using current sensing in the GDT return with an NPN flag, and on Fusion library setup.</td>
+        <td>User designed the fault circuit and drew the schematic in Fusion, using Claude&amp;#x27;s feedback to check biasing and resistor values. Pin maps checked against datasheets.</td>
+      </tr>
+      <tr>
+        <td>11-03-2026 to 11-04-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>PCB</td>
+        <td>User asked Claude to review TUSB2046I pin functions, strap pins, crystal and reset wiring.</td>
+        <td>User updated the hub schematic from the review notes and checked it against the TI datasheet.</td>
+      </tr>
+      <tr>
         <td>11-06-2026 to 11-13-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Website</td>
         <td>Update project website Documents page to host Midterm PDF v2 and prioritize it alongside Divide and Conquer deliverables, then rebuild static assets.</td>
@@ -157,6 +297,7 @@
       </tr>
       <tr>
         <td>11-09-2026 to 11-16-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
         <td>Implement USB 2.0 packet parser and malicious HID/BadUSB trigger logic; evaluate PHY interface options and iterate RTL against simulation testbenches.</td>
@@ -164,6 +305,7 @@
       </tr>
       <tr>
         <td>11-11-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
         <td>Expand sniffer and threat-detection simulation testbenches to cover edge-case packet sequences without modifying git history.</td>
@@ -171,6 +313,23 @@
       </tr>
       <tr>
         <td>11-12-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Power</td>
+        <td>User asked Claude to compare TPS543021 and TPS54531 WEBENCH designs and LDO options for the 12V input design.</td>
+        <td>User selected the TPS54531 and TS1117BCW33, built the buck from WEBENCH values and adjusted the divider to 5.09V.</td>
+      </tr>
+      <tr>
+        <td>11-12-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Report</td>
+        <td>User asked Claude to review the full SD1 draft and reference list for consistency and formatting.</td>
+        <td>Claude returned a list of suggested fixes. The group applied selected edits.</td>
+      </tr>
+      <tr>
+        <td>11-12-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Docs</td>
         <td>Synchronize and push updated agent steering markdown guides across main and win-main branches.</td>
@@ -178,73 +337,195 @@
       </tr>
       <tr>
         <td>11-12-2026 to 11-16-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Firmware</td>
         <td>Scaffold STM32 Black Pill bring-up firmware in PlatformIO with USB-C flashing, CP2102 UART JSON telemetry, and SPI test routines.</td>
         <td>Verified STM32-to-FPGA SPI link and UART telemetry framing on hardware prior to CubeIDE integration.</td>
       </tr>
       <tr>
+        <td>11-13-2026 to 11-17-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Procurement</td>
+        <td>User asked Claude for help checking Digi-Key order lists, comparing 12V wall adapters and reading the Bourns USB Kill reference waveforms.</td>
+        <td>User chose and ordered the Tensility 12V 2A adapter and adjusted order quantities.</td>
+      </tr>
+      <tr>
         <td>11-16-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Firmware / FPGA</td>
         <td>Troubleshoot flash persistence across power cycles, BOOT0 pin states, and HID descriptor verification; regenerate FPGA bitstream.</td>
         <td>Confirmed MCU flash retention across cold boots and regenerated FPGA bitstream.</td>
       </tr>
       <tr>
-        <td>11-16-2026</td>
-        <td>Cursor Auto (Composer)</td>
-        <td>Git</td>
-        <td>Diff main against win-main and sync missing Windows build fixes.</td>
-        <td>Reconciled cross-platform repository branches.</td>
-      </tr>
-      <tr>
         <td>11-16-2026 to 11-18-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>GUI</td>
         <td>Adjust layout spacing and alignment for USB VID/PID and active port status fields in the Flutter console.</td>
         <td>Improved legibility of live device telemetry fields during hardware testing.</td>
       </tr>
       <tr>
+        <td>11-16-2026</td>
+        <td>Ryan</td>
+        <td>Cursor Auto (Composer)</td>
+        <td>Git</td>
+        <td>Diff main against win-main and sync missing Windows build fixes.</td>
+        <td>Reconciled cross-platform repository branches.</td>
+      </tr>
+      <tr>
         <td>11-17-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.8 Flash</td>
         <td>FPGA / Verification</td>
         <td>Analyze Wireshark/FPGA USB enumeration capture (example VID/PID pairs), GET DESCRIPTOR string timing, and Cmod S7 QSPI flash bitstream persistence.</td>
         <td>Confirmed passive 48 MHz packet sniffer timing and QSPI configuration memory workflow on the Cmod S7.</td>
       </tr>
       <tr>
+        <td>11-18-2026 to 11-19-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>Firmware</td>
+        <td>Develop and review STM32F411 MCU firmware for FPGA SPI register communication, UART JSON telemetry, host-command parsing, port-status handling, and isolate/restore/clear-fault control.</td>
+        <td>Implemented the MCU-side FPGA interface in STM32CubeIDE. UART transmission, reception, and JSON parsing were verified on the NUCLEO-F411RE; FPGA SPI functions were reviewed against the team register map and reserved for hardware integration testing.</td>
+      </tr>
+      <tr>
+        <td>11-18-2026 to 11-19-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>Firmware / Hardware Integration</td>
+        <td>Configure and review NUCLEO-F411RE SPI1 and USART2 settings, MCU pin assignments, FPGA register addresses, and the student-developed SPI-driver approach.</td>
+        <td>Used guidance to configure PA4-PA7 for FPGA SPI and PA2/PA3 for UART, organize FPGA register functions around STM32 HAL, and prepare firmware for Cmod S7 integration.</td>
+      </tr>
+      <tr>
         <td>11-18-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA / Verification</td>
         <td>Summarize each FPGA module port interface and state machine from RTL to cross-check engineer-written documentation.</td>
         <td>Used summary to audit module descriptions written for the final report.</td>
       </tr>
       <tr>
+        <td>11-18-2026</td>
+        <td>Victor</td>
+        <td>Cursor Auto (Composer)</td>
+        <td>FPGA</td>
+        <td>Plan FPGA security updates so a keyboard can wait for operator approval before full access, fast keystroke bursts can trigger a port shutoff, and suspicious USB device setup can be flagged; decide which detection rules to keep.</td>
+        <td>Agreed on the detection rules to implement. Used the written plan as the checklist while adding those features in FPGA logic.</td>
+      </tr>
+      <tr>
         <td>11-19-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Firmware</td>
         <td>Compare Nucleo STM32CubeIDE project tree against the verified PlatformIO prototype; analyze HAL vs. custom SPI driver behavior.</td>
         <td>Identified SPI clock/phase and driver configuration gaps for CubeIDE integration.</td>
       </tr>
       <tr>
-        <td>11-20-2026</td>
+        <td>11-19-2026</td>
+        <td>Victor</td>
         <td>Cursor Auto (Composer)</td>
         <td>FPGA</td>
-        <td>Review teammate branch (victor) threat-detection behavior without the high-speed switch populated; verify LED and kill-line pin mappings.</td>
-        <td>Audited branch commits and confirmed fallback LED/kill-signal routing for board-level debugging.</td>
+        <td>Implement the planned FPGA security features (logic, documentation, and simulation tests); set up the open-source HDL simulator; run simulations, fix bugs, add detection for illegal USB bit-stuffing, improve how much of the design the tests cover, and summarize how quickly a port can be shut off.</td>
+        <td>Changes saved on Victor&#x27;s FPGA development branch. Simulation passed with about 98.6% line coverage on the design under test.</td>
+      </tr>
+      <tr>
+        <td>11-19-2026</td>
+        <td>Victor</td>
+        <td>Cursor (Grok 4.7)</td>
+        <td>Git / FPGA</td>
+        <td>Merge the shared main project branch into Victor&#x27;s branch and resolve conflicts between the common USB receive/policy code and the new isolation-security features.</td>
+        <td>Merge completed. Kept the shared receive/policy path from main and carried over Victor&#x27;s keyboard-timing, suspicious-setup, and threat-detail work.</td>
+      </tr>
+      <tr>
+        <td>11-20-2026</td>
+        <td>Ryan</td>
+        <td>Cursor Auto (Composer)</td>
+        <td>FPGA</td>
+        <td>Review Victor&#x27;s FPGA threat-detection work in a build that did not yet include the high-speed USB data switch; check LED and port-shutoff pin assignments.</td>
+        <td>Checked Victor&#x27;s updates and confirmed LED and shutoff-signal wiring for board-level debugging.</td>
       </tr>
       <tr>
         <td>11-23-2026 to 11-24-2026</td>
+        <td>Ryan</td>
+        <td>Cursor Auto (Composer)</td>
+        <td>Process / Docs</td>
+        <td>Collect Cursor chat history into an Appendix G table; define format teammates can fill.</td>
+        <td>Produced Agents/table.md and ai_usage_appendix.html for Word paste; teammate prompt added.</td>
+      </tr>
+      <tr>
+        <td>11-23-2026 to 11-24-2026</td>
+        <td>Ryan</td>
         <td>Google Gemini 3.8 Flash</td>
         <td>Report / Compliance</td>
         <td>Review engineer-written Section 5 (Application of AI) against Senior Design AI policy; consolidate Cursor and Gemini usage logs into Appendix G.</td>
         <td>Refined Section 5 wording for policy compliance while keeping human-written prose.</td>
       </tr>
       <tr>
-        <td>11-23-2026 to 11-24-2026</td>
+        <td>11-24-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>Firmware Verification</td>
+        <td>Review the MCU SPI driver, FPGA register addresses, control bits, and communication settings.</td>
+        <td>Cross-referenced firmware functions and communication settings with the FPGA register map.</td>
+      </tr>
+      <tr>
+        <td>11-24-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>UART Communication</td>
+        <td>Review the implemented UART telemetry format and host command processing.</td>
+        <td>Examined the firmware source code to confirm newline-delimited JSON communication and supported host commands.</td>
+      </tr>
+      <tr>
+        <td>11-25-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-5.6 Sol)</td>
+        <td>Report Review</td>
+        <td>Review the MCU firmware design section for grammatical errors, technical inconsistencies, and organization.</td>
+        <td>Used feedback to identify incorrect figure references, terminology, and grammatical errors.</td>
+      </tr>
+      <tr>
+        <td>11-29-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>PCB</td>
+        <td>User asked Claude how to connect the MCP2221A USB-to-UART bridge (power, reset pull-up, URX/UTX) per the datasheet.</td>
+        <td>User wired the bridge into the schematic and verified the connections against the datasheet.</td>
+      </tr>
+      <tr>
+        <td>11-29-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>PCB</td>
+        <td>User asked Claude to check for unused ordered parts, then had Claude use computer control in Fusion, with user approval at each step, to update library parts and footprints and export the netlist.</td>
+        <td>User reviewed each change, fixed the net issues found and rechecked the exported netlist.</td>
+      </tr>
+      <tr>
+        <td>11-29-2026</td>
+        <td>Kyle</td>
+        <td>Claude (Claude Opus 5.5)</td>
+        <td>Report</td>
+        <td>User asked Claude for a full report review, a page-sorted change list and suggested wording for sections.</td>
+        <td>User chose which suggestions to apply, made the edits in Word and tracked them in a checklist. TS1117 values verified against the datasheet.</td>
+      </tr>
+      <tr>
+        <td>11-30-2026</td>
+        <td>Lukas</td>
+        <td>ChatGPT (GPT-6.2)</td>
+        <td>Administrative Content / Report Review</td>
+        <td>Review administrative content against the final report guidelines and identify missing requirements.</td>
+        <td>Reviewed the budget, bill of materials, milestone schedule, work distribution, and table numbering for guideline compliance.</td>
+      </tr>
+      <tr>
+        <td>11-30-2026</td>
+        <td>Ryan</td>
         <td>Cursor Auto (Composer)</td>
         <td>Process / Docs</td>
-        <td>Collect Cursor chat history into an Appendix G table; define format teammates can fill.</td>
-        <td>Produced Agents/table.md and ai_usage_appendix.html for Word paste; teammate prompt added.</td>
+        <td>Merge teammate AI usage exports (Lukas ChatGPT, Victor ChatGPT web) into Appendix G; reconcile Downloads HTML against existing Ryan Cursor/Gemini rows; regenerate complete paste-ready appendix HTML and table.md.</td>
+        <td>Produced complete Agents/ai_usage_appendix.html (56 then 57 rows) and Downloads/ai_usage_appendix_COMPLETE.html for Word paste; teammate rows attributed by name; duplicate Ryan Cursor export not double-counted.</td>
       </tr>
     </tbody>
   </table>

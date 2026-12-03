@@ -16,6 +16,7 @@ SRC_DIR="$REPO/Docs/Official_SD_docs"
 DOC_MAP=(
   "D_and_C_SD1_v2.pdf|divide-and-conquer.pdf"
   "grp_19_midterm_milestone.pdf|midterm-milestone.pdf"
+  "grp_19_final_report.pdf|final-report.pdf"
 )
 
 mkdir -p "$PUBLIC_DOCS"

@@ -155,6 +155,9 @@ abstract final class UsbClass {
     return int.tryParse(normalized, radix: 16) ?? int.tryParse(normalized);
   }
 
+  /// True when interface/device class hex is HID (`0x03`).
+  static bool isHid(String hex) => _parse(hex) == 0x03;
+
   /// Short label for notable classes; null for 0x00 / unknown (show hex only).
   static String? shortNameForHex(String hex) {
     final value = _parse(hex);
@@ -250,6 +253,9 @@ class HostCommand {
   }
 }
 
+/// Fixed hub width — operator console always shows this many port cards.
+const int kHubPortCount = 4;
+
 class PortStatus {
   const PortStatus({
     required this.port,
@@ -260,6 +266,17 @@ class PortStatus {
     required this.devClass,
     required this.intClass,
   });
+
+  /// Idle disconnected placeholder (zeros) for a missing telemetry slot.
+  factory PortStatus.disconnectedIdle(int port) => PortStatus(
+        port: port,
+        state: PortState.disconnected,
+        threatCode: 0,
+        vid: '0x0000',
+        pid: '0x0000',
+        devClass: '0x00',
+        intClass: '0x00',
+      );
 
   final int port;
   final PortState state;
@@ -324,6 +341,34 @@ class TelemetryFrame {
 
   final int timestampMs;
   final List<PortStatus> ports;
+
+  /// Four disconnected idle ports (link-down / missing slots).
+  factory TelemetryFrame.idleDisconnected({int? timestampMs}) {
+    return TelemetryFrame(
+      timestampMs: timestampMs ?? DateTime.now().millisecondsSinceEpoch,
+      ports: List.generate(
+        kHubPortCount,
+        PortStatus.disconnectedIdle,
+        growable: false,
+      ),
+    );
+  }
+
+  /// Always ports 0..3 for the dashboard — pad / fill gaps, keep sticky data
+  /// for known ids, ignore out-of-range ids.
+  List<PortStatus> normalizedPorts({int count = kHubPortCount}) {
+    final byId = <int, PortStatus>{};
+    for (final p in ports) {
+      if (p.port >= 0 && p.port < count) {
+        byId[p.port] = p;
+      }
+    }
+    return List.generate(
+      count,
+      (i) => byId[i] ?? PortStatus.disconnectedIdle(i),
+      growable: false,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'timestamp_ms': timestampMs,

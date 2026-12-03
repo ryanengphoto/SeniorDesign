@@ -3,22 +3,30 @@ import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 
-// From D_and_C_SD1_v2.pdf cover page
+const base = import.meta.env.BASE_URL;
+
+// From D_and_C_SD1_v2.pdf cover page; photos in public/faculty/
 const committee = [
   {
     name: "Dr. Mike Borowczak",
     title: "Associate Professor",
     role: "Review committee",
+    photo: `${base}faculty/borowczak.webp`,
+    profileUrl: "https://www.ece.ucf.edu/person/mike-borowczak/",
   },
   {
     name: "Dr. Chris Ianello",
     title: "Professor of Practice",
     role: "Review committee",
+    photo: `${base}faculty/ianello.jpg`,
+    profileUrl: "https://www.ece.ucf.edu/person/christopher-iannello/",
   },
   {
     name: "Dr. Fan Yao",
     title: "Associate Professor",
     role: "Review committee",
+    photo: `${base}faculty/yao.jpg`,
+    profileUrl: "https://www.ece.ucf.edu/person/fan-yao/",
   },
 ];
 
@@ -26,6 +34,8 @@ const advisor = {
   name: "Dr. Suboh Suboh",
   title: "Associate Lecturer",
   role: "Advisor",
+  photo: `${base}faculty/suboh.jpg`,
+  profileUrl: "https://www.ece.ucf.edu/person/suboh-suboh/",
 };
 
 function initials(name: string): string {
@@ -36,8 +46,6 @@ function initials(name: string): string {
     .join("")
     .toUpperCase();
 }
-
-const base = import.meta.env.BASE_URL;
 ---
 
 <Base
@@ -54,8 +62,8 @@ const base = import.meta.env.BASE_URL;
         Review committee &amp; advisor
       </h1>
       <p class="mt-4 max-w-2xl text-muted">
-        Faculty listed on the Divide and Conquer cover page for Group 19 — USB
-        Peripheral Interface Security System.
+        Review committee and advisor for Group 19 — USB Peripheral Interface
+        Security System.
       </p>
     </div>
 
@@ -67,17 +75,44 @@ const base = import.meta.env.BASE_URL;
         class="mt-4 max-w-md rounded-xl border border-border bg-surface p-6 transition-colors hover:border-accent/30"
       >
         <div class="flex items-center gap-4">
-          <div
-            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface-raised font-mono text-accent"
-          >
-            {initials(advisor.name)}
-          </div>
+          {
+            advisor.photo ? (
+              <img
+                src={advisor.photo}
+                alt={advisor.name}
+                width="56"
+                height="56"
+                class="h-14 w-14 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface-raised font-mono text-accent">
+                {initials(advisor.name)}
+              </div>
+            )
+          }
           <div>
             <p class="font-mono text-xs tracking-wide text-accent uppercase">
               {advisor.role}
             </p>
-            <h2 class="text-lg font-semibold">{advisor.name}</h2>
+            <h2 class="text-lg font-semibold">
+              <a
+                href={advisor.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-accent"
+              >
+                {advisor.name}
+              </a>
+            </h2>
             <p class="text-sm text-muted">{advisor.title}</p>
+            <a
+              href={advisor.profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-block text-sm text-accent transition-colors hover:text-accent-dim"
+            >
+              ECE profile &rarr;
+            </a>
           </div>
         </div>
       </article>
@@ -92,19 +127,46 @@ const base = import.meta.env.BASE_URL;
         class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
         {
-          committee.map(({ name, title, role }) => (
+          committee.map(({ name, title, role, photo, profileUrl }) => (
             <article
               data-stagger-item
               class="rounded-xl border border-border bg-surface p-6 transition-colors hover:border-accent/30"
             >
-              <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised font-mono text-accent">
-                {initials(name)}
-              </div>
+              {photo ? (
+                <img
+                  src={photo}
+                  alt={name}
+                  width="56"
+                  height="56"
+                  class="mb-4 h-14 w-14 rounded-full object-cover"
+                />
+              ) : (
+                <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised font-mono text-accent">
+                  {initials(name)}
+                </div>
+              )}
               <p class="font-mono text-xs tracking-wide text-accent uppercase">
                 {role}
               </p>
-              <h2 class="mt-1 font-semibold">{name}</h2>
+              <h2 class="mt-1 font-semibold">
+                <a
+                  href={profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="transition-colors hover:text-accent"
+                >
+                  {name}
+                </a>
+              </h2>
               <p class="mt-1 text-sm text-muted">{title}</p>
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 inline-block text-sm text-accent transition-colors hover:text-accent-dim"
+              >
+                ECE profile &rarr;
+              </a>
             </article>
           ))
         }

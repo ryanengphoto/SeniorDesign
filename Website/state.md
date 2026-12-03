@@ -1,7 +1,7 @@
 # Website prototype state
 
-**Last updated:** 2026-11-13  
-**Status:** Public site for assignment — midterm featured on Documents; D&C under Other; team/faculty from D&C cover; architecture diagrams hidden.  
+**Last updated:** 2026-12-01  
+**Status:** Public site for assignment — Home + Documents feature due-today mini demo embed and final-report PDF preview (download/fullscreen); midterm/D&C under Previous. Nav Home/Documents/Team/Faculty; footer disclaimer only; compact home + Rubber Ducky / USB Kill links. Hero + favicon badge logo. Architecture thumbnails for hardware/FPGA/software.  
 **Live:** https://maverick.eecs.ucf.edu/seniordesign/fa2026sp2027/g19/
 
 ---
@@ -17,7 +17,7 @@
 - [x] Add `public/docs/divide-and-conquer.pdf` (Divide and Conquer / project proposal)
 - [x] Add `public/docs/midterm-milestone.pdf` (Midterm milestone report)
 - [x] Deploy to Maverick (`./deploy-maverick.sh`) and record URL in `README.md` / `state.md`
-- [ ] Review home copy against **actual** demo scope; soften claims if hardware is not ready
+- [x] Align home/security copy with pre-final + implementation scope (final-product framing; HID confirm; GUI; surge wording; no allowlist/sensors)
 
 ### Recommended — polish
 
@@ -51,7 +51,7 @@
 | Shared layout, nav, theme | **Built** |
 | Scroll animations | **Built** |
 | Block diagrams on home | **Built** — `pcb_bd_1.jpg`, `fabric_bd.jpg`, `software.jpg` |
-| Documents section | **Built** — midterm featured at `/documents/`; D&C under Other at `/documents/divide-and-conquer/` |
+| Documents section | **Built** — home + `/documents/` feature mini demo embed and final-report PDF preview (download / fullscreen); dedicated `/documents/final/`; midterm/D&C under Previous |
 | `README.md` | **Updated** |
 | Production deploy | **Done** — Maverick `public_html` (2026-09-17) |
 | Team photos | **Not done** (initials avatars) |
@@ -125,9 +125,9 @@ Copy is **inline arrays** in page frontmatter — not a CMS or content collectio
 | — | — | Official PDFs present (D&C + midterm) |
 | Team photos | `team.astro` | Initials only |
 
-### Aspirational copy (target system, not built hardware)
+### Final-product copy (not bench status)
 
-Home page security features and specs follow `Docs/init_specs.md` / `Docs/d_c_txt.md`. They describe **design intent**, not verified prototype behavior. Review before deploy (see Next steps).
+Home page security features and specs follow the **pre-final** goals/threat model plus locked implementation choices (HID quarantine + operator confirm; Flutter operator console; parallel FPGA sniff; no VID allowlist; no per-port current sensors on the dashboard). Documents remain the place for current demo/bench status. Do not reintroduce allowlist or INA219 marketing claims.
 
 ### Hardcoded values (centralize when content grows)
 
